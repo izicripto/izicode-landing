@@ -3,14 +3,57 @@ name: Deploy to Firebase Hosting on merge
   push:
     branches:
       - main
+# Actions fixadas por versão exata (nada de @master): uma mudança no
+# repositório da action não entra no nosso deploy sem a gente trocar a tag.
 jobs:
-  build_and_deploy:
+  # Verificação obrigatória. Os dois deploys abaixo dependem dela (needs):
+  # se o lint, o build, os testes das functions ou os testes das regras no
+  # emulador falharem, nada é publicado.
+  verificar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7.0.1
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 20
+
+      # O emulador do Firestore roda em Java.
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: App - instalar, lint e build (tsc -b + vite)
+        run: |
+          cd app
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Functions - instalar e testar (node --test)
+        run: |
+          cd functions
+          npm ci
+          npm test
+
+      # Projeto demo-*: o emulador não fala com nenhum projeto real.
+      - name: Regras do Firestore - testes no emulador
+        run: |
+          npm install -g firebase-tools@15.38.1
+          npm --prefix tests ci
+          firebase emulators:exec --only firestore --project demo-testes "npm --prefix tests test"
+
+  build_and_deploy:
+    needs: verificar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
 
@@ -30,34 +73,35 @@ jobs:
       - name: Merge React build into public/
         run: cp -r app/dist/. public/
 
-      # --only hosting,firestore:rules — as regras de segurança do Firestore
+      # --only hosting,firestore:rules,firestore:indexes — as regras de segurança do Firestore
       # (firestore.rules) moravam só no repositório até agora: este workflow
       # nunca as publicava, então mudanças de rules (como a subcoleção
       # courseProgress da Academia do Professor) ficavam commitadas mas
       # inertes, e toda escrita que dependesse delas era negada em produção.
       - name: Deploy to Firebase
-        uses: w9jds/firebase-action@master
+        uses: w9jds/firebase-action@v15.38.1
         with:
-          args: deploy --only hosting,firestore:rules
+          args: deploy --only hosting,firestore:rules,firestore:indexes
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
           PROJECT_ID: izicodeedu-532ac
 
   # Job separado de propósito, e SEM continue-on-error.
   #
-  # Como não declara `needs`, roda em paralelo e uma falha aqui não impede
-  # a publicação do site acima. E como pode falhar de verdade, o erro
+  # Depende só da verificação, não do deploy do site: roda em paralelo a ele
+  # e uma falha aqui não impede a publicação do site acima. E como pode falhar de verdade, o erro
   # aparece vermelho no painel da Action — a primeira tentativa usava
   # `continue-on-error` dentro do job principal, o que marcava o passo
   # como "success" mesmo quando o deploy falhava e escondeu por completo
   # o motivo de aiChat continuar respondendo 404 em produção.
   deploy_functions:
+    needs: verificar
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7.0.1
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
 
@@ -66,7 +110,7 @@ jobs:
       - name: Install functions dependencies
         run: |
           cd functions
-          npm install
+          npm ci
 
       # Duas credenciais de propósito, e a ação usa a que estiver preenchida.
       #
@@ -81,7 +125,7 @@ jobs:
       # sozinho; sem ele, segue tentando pelo token antigo. Ver
       # docs/DEPLOY-FUNCTIONS.md para como gerar a chave.
       - name: Deploy Cloud Functions
-        uses: w9jds/firebase-action@master
+        uses: w9jds/firebase-action@v15.38.1
         with:
           args: deploy --only functions --force
         env:
