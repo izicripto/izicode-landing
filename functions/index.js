@@ -7,6 +7,8 @@ const escolaLib = require("./escola");
 const cal = require("./cal");
 const { enviarEmail, modelos, SITE } = require("./email");
 const qualificacao = require("./qualificacao");
+const { idDeDocumentoValido } = require("./ids");
+const pagamentoLib = require("./pagamento");
 
 admin.initializeApp();
 
@@ -75,34 +77,7 @@ const PLATFORM_OWNER_EMAIL = 'izicripto@gmail.com';
 /** Gerações de IA no plano gratuito. Espelha FREE_AI_GENERATIONS do app. */
 const LIMITE_GRATUITO_IA = 3;
 
-/**
- * Identificador que veio do cliente e vai virar caminho no Firestore.
- *
- * `collection('x').doc(id)` e `doc(\`a/b/${id}\`)` montam um caminho com o
- * texto cru. Se o texto tiver barra, ou for "." ou "..", o SDK levanta uma
- * exceção antes de qualquer conferência nossa — a função morre com 500 e o
- * cliente recebe "erro interno" no lugar de "não encontrado".
- *
- * Isso não era brecha de dado: nada escapava do lugar certo. Era pior de
- * outro jeito — qualquer pessoa, sem estar logada, conseguia encher o
- * monitoramento de erro 500 à vontade, e aí a falha de verdade some no meio
- * do ruído. Um caso passava direto: "a/b/c" completa um caminho de
- * documento válido e apontava a leitura para uma subcoleção que ninguém
- * pretendia expor.
- *
- * As regras são as do próprio Firestore para id de documento.
- */
-function idDeDocumentoValido(id) {
-    return (
-        typeof id === 'string' &&
-        id.length > 0 &&
-        Buffer.byteLength(id, 'utf8') <= 1500 &&
-        !id.includes('/') &&
-        id !== '.' &&
-        id !== '..' &&
-        !/^__.*__$/.test(id)
-    );
-}
+// idDeDocumentoValido mora em ids.js (usado também por pagamento.js).
 
 /**
  * Lead novo (formulário de contato).
@@ -372,15 +347,26 @@ exports.abacatePayWebhook = functions.https.onRequest(async (req, res) => {
                 res.status(400).send({ error: 'Unidentified payment' });
                 return;
             }
-            const usersSnap = await db.collection('users').where('email', '==', email).limit(1).get();
-            if (usersSnap.empty) {
-                console.error(`AbacatePay Webhook: nenhum usuário para o email ${email}.`);
+            // Pelo e-mail do Firebase Auth, e não pelo campo users.email: este
+            // último é gravado pelo navegador e pode estar vazio, desatualizado
+            // ou repetido em outra conta. O do Auth é único e confirmado.
+            let uidDoEmail = null;
+            try {
+                uidDoEmail = (await admin.auth().getUserByEmail(String(email).trim().toLowerCase())).uid;
+            } catch (erroAuth) {
+                if (erroAuth.code !== 'auth/user-not-found') throw erroAuth;
+            }
+            if (!uidDoEmail) {
+                console.error('AbacatePay Webhook: nenhuma conta do Auth com o e-mail do pagamento.');
                 res.status(404).send({ error: 'User not found' });
                 return;
             }
-            ref = db.collection('payments').doc();
+            // Id determinístico pelo billingId: o mesmo webhook repetido cai no
+            // mesmo pagamento, que a transação aplica uma vez só.
+            const idReconstruido = pagamentoLib.idDoPagamentoReconstruido(cobranca?.id);
+            ref = idReconstruido ? db.collection('payments').doc(idReconstruido) : db.collection('payments').doc();
             const reconstruido = {
-                uid: usersSnap.docs[0].id,
+                uid: uidDoEmail,
                 email,
                 plan: metadata.plan || 'pro_mensal',
                 tipo: metadata.schoolId ? 'escola' : 'assinatura',
@@ -390,9 +376,13 @@ exports.abacatePayWebhook = functions.https.onRequest(async (req, res) => {
                 origem: 'webhook-sem-checkout',
                 createdAt: admin.firestore.FieldValue.serverTimestamp()
             };
-            await ref.set(reconstruido);
-            await aplicarPagamento(ref, reconstruido);
-            console.log(`AbacatePay: pagamento reconstruído e aplicado para ${email}.`);
+            // A transação cria o documento com estes dados se ele ainda não existir.
+            const r = await aplicarPagamento(ref, reconstruido);
+            console.log(
+                r.jaAplicado
+                    ? `AbacatePay: pagamento reconstruído ${ref.id} já estava aplicado.`
+                    : `AbacatePay: pagamento reconstruído ${ref.id} e aplicado.`
+            );
             res.status(200).send({ received: true });
             return;
         }
@@ -729,70 +719,13 @@ exports.createAbacatePayCheckout = functions.https.onCall(async (data, context) 
  *    quantidade de assentos combinada — coisas que ninguém confere sozinho.
  */
 async function aplicarPagamento(pagamentoRef, dadosPagamento) {
-    const db = admin.firestore();
-    const agora = admin.firestore.FieldValue.serverTimestamp();
-
-    if (dadosPagamento.status === 'paid') {
-        return { jaAplicado: true, tipo: dadosPagamento.tipo };
-    }
-
-    if (dadosPagamento.tipo === 'escola') {
-        if (dadosPagamento.schoolId) {
-            await db.collection('schools').doc(dadosPagamento.schoolId).set({
-                // 'paid_pending_activation', e não 'active': quem libera a
-                // gestão de turmas é a equipe, depois de validar a escola.
-                plan: 'paid_pending_activation',
-                paidAt: agora,
-                paymentProvider: 'abacatepay',
-                contractedSeats: dadosPagamento.seats || null
-            }, { merge: true });
-        }
-
-        // Entra na fila de suporte para alguém entrar em contato. Sem isso o
-        // pagamento da escola ficaria esperando um telefonema que ninguém
-        // sabe que precisa dar.
-        await db.collection('leads').add({
-            name: dadosPagamento.schoolName || dadosPagamento.email || 'Escola',
-            email: dadosPagamento.email || null,
-            schoolId: dadosPagamento.schoolId || null,
-            role: 'school',
-            goal: 'activation',
-            plano: 'escola',
-            source: 'pagamento:escola',
-            message:
-                'Pagamento do Pacote Escola confirmado. Validar a instituição e ' +
-                'liberar a chave de acesso da escola.',
-            status: 'new',
-            priority: 'high',
-            createdAt: agora
-        });
-    } else if (dadosPagamento.uid) {
-        // Pelo uid, não pelo e-mail: o e-mail no checkout pode ser outro.
-        await db.collection('users').doc(dadosPagamento.uid).set({
-            subscription: {
-                plan: 'pro',
-                planId: dadosPagamento.plan || null,
-                provider: 'abacatepay',
-                activatedAt: agora
-            }
-        }, { merge: true });
-    } else {
-        throw new Error('Pagamento sem uid e sem schoolId — nada a liberar.');
-    }
-
-    // O uso do cupom conta junto com o "pago", na mesma escrita: ou os dois
-    // acontecem, ou nenhum. Como aplicarPagamento sai cedo quando o pagamento
-    // já está 'paid', webhook repetido não conta o cupom duas vezes.
-    const lote = db.batch();
-    lote.set(pagamentoRef, { status: 'paid', paidAt: agora }, { merge: true });
-    if (dadosPagamento.coupon && idDeDocumentoValido(dadosPagamento.coupon)) {
-        lote.set(db.collection('coupons').doc(dadosPagamento.coupon), {
-            usos: admin.firestore.FieldValue.increment(1),
-            ultimoUsoEm: agora
-        }, { merge: true });
-    }
-    await lote.commit();
-    return { jaAplicado: false, tipo: dadosPagamento.tipo };
+    // Transação com checagem do status: ver pagamento.js.
+    return pagamentoLib.aplicarPagamento({
+        db: admin.firestore(),
+        FieldValue: admin.firestore.FieldValue,
+        pagamentoRef,
+        dadosPagamento
+    });
 }
 
 /**
