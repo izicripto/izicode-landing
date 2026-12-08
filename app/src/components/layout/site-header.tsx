@@ -10,37 +10,18 @@ import {
 } from "@/components/ui/sheet"
 
 /**
- * Links do cabeçalho.
+ * Links do cabeçalho: só o necessário para decidir e entrar.
  *
- * Os âncoras precisam da barra inicial. Eram "#solucoes", que funciona na
- * home mas em /planos vira "/planos#solucoes" — uma âncora que não existe
- * naquela página, então o clique não faz nada e a pessoa fica sem entender
- * o que aconteceu. Com "/#solucoes" o navegador resolve os dois casos: na
- * home rola sem recarregar, e de qualquer outra rota volta para a home e
- * rola até a seção.
- *
- * "/portal.html" e "/guias/" levam o caminho completo porque são páginas
- * estáticas em public/, não rotas do router — sem isso, dão 404.
+ * Eram 10 itens (Soluções, Eventos, Sobre, Metodologia, Ferramentas, Guias,
+ * Portal, Escolas, Planos, FAQ) e o cabeçalho rolava de lado em notebook. As
+ * seções da home continuam na rolagem e no rodapé; "Portal" (página antiga)
+ * sai do menu. Âncoras levam "/" para funcionar fora da home.
  */
 const NAV_LINKS = [
-  { href: "/#solucoes", label: "Soluções" },
-  // soOndeCabe: medido no navegador, com este nono item o cabecalho passava
-  // a rolar de lado a partir de 1024px — largura de notebook comum. Em vez
-  // de tirar um item de outra pessoa, este some abaixo de 1280px, onde ele
-  // comprovadamente cabe. Abaixo disso a secao continua alcancavel pelo
-  // link secundario do bloco de Solucoes e pelo menu do celular.
-  { href: "/#eventos", label: "Eventos", soOndeCabe: true },
-  { href: "/#sobre", label: "Sobre" },
-  { href: "/#metodologia", label: "Metodologia" },
-  // Mesma regra de "Eventos": com "Escolas" no menu, este passa a ser o
-  // item que só aparece a partir de 1280px. A seção continua na home e no
-  // menu do celular.
-  { href: "/#ferramentas", label: "Ferramentas", soOndeCabe: true },
-  { href: "/guias/", label: "Guias" },
-  { href: "/portal.html", label: "Portal" },
   { href: "/escolas", label: "Escolas" },
   { href: "/planos", label: "Planos" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/#metodologia", label: "Como funciona" },
+  { href: "/guias/", label: "Guias" },
 ]
 
 export function SiteHeader() {
@@ -63,15 +44,14 @@ export function SiteHeader() {
               key={link.href}
               href={link.href}
               className={
-                "text-base font-bold text-muted-foreground transition-colors hover:text-primary" +
-                (link.soOndeCabe ? " hidden xl:inline" : "")
+                "text-base font-bold text-muted-foreground transition-colors hover:text-primary"
               }
             >
               {link.label}
             </a>
           ))}
           <Button asChild size="lg" className="rounded-2xl font-bold shadow-lg shadow-primary/20">
-            <a href="/login.html">Acessar Plataforma</a>
+            <a href="/login.html">Entrar</a>
           </Button>
         </nav>
 
@@ -96,7 +76,7 @@ export function SiteHeader() {
                 </a>
               ))}
               <Button asChild size="lg" className="mt-4 rounded-2xl font-bold">
-                <a href="/login.html">Acessar Plataforma</a>
+                <a href="/login.html">Entrar</a>
               </Button>
             </nav>
           </SheetContent>
