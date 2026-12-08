@@ -1,5 +1,5 @@
 import type { AdminUser, AdminSchool, AdminLead, AdminClass } from "@/lib/use-admin"
-import { PLANO_ESCOLA, PLANOS_PROFESSOR, PLANOS_AULAS, formatarPreco } from "@/lib/planos"
+import { PLANO_ESCOLA, PLANOS_PROFESSOR, formatarPreco } from "@/lib/planos"
 
 /**
  * Monta o resumo que vai para a IA de gestão.
@@ -58,7 +58,7 @@ export function montarResumo(dados: {
       .map(([k, v]) => `${k}: ${v}`)
       .join(", ") || "nenhum"
 
-  const precos = [...PLANOS_PROFESSOR, ...PLANOS_AULAS]
+  const precos = PLANOS_PROFESSOR
     .filter((p) => p.precoCentavos > 0)
     .map((p) => `${p.nome} ${formatarPreco(p.precoCentavos)}/${p.periodo}`)
     .join(" · ")

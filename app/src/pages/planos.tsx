@@ -3,27 +3,21 @@ import {
   Check,
   Minus,
   Sparkles,
-  Cpu,
   School,
-  Video,
   ArrowRight,
-  Package,
   ChevronDown,
   ShieldCheck,
 } from "lucide-react"
 import {
   PLANOS_PROFESSOR,
-  PLANOS_AULAS,
   PLANO_ESCOLA,
-  KIT_ARDUINO,
   COMPARATIVO,
   FAQ_PLANOS,
-  AULAS_NOTA,
-  calcularEscola,
   formatarPreco,
   type Plano,
 } from "@/lib/planos"
 import { Button } from "@/components/ui/button"
+import { SimuladorEscola, type SimulacaoEscola } from "@/components/planos/simulador-escola"
 import { useSeo, SEO_PAGINAS } from "@/lib/seo"
 
 const PLANO_FREE = PLANOS_PROFESSOR.find((p) => p.id === "free")!
@@ -177,74 +171,10 @@ function Comparativo() {
   )
 }
 
-function SimuladorEscola() {
-  const [professores, setProfessores] = useState(5)
-  const [alunos, setAlunos] = useState(120)
-  const total = calcularEscola(professores, alunos)
-  // Preço por aluno é o número que a direção da escola usa para decidir:
-  // ele revela que a conta melhora conforme a escola cresce.
-  const porAluno = alunos > 0 ? Math.round(total / alunos) : 0
-
+/** Botões do simulador nesta página: demonstração primeiro, cobrança depois. */
+function AcoesSimulador({ professores, alunos, total }: SimulacaoEscola) {
   return (
-    <div className="rounded-3xl border bg-card p-7 shadow-sm">
-      <h3 className="font-display text-xl font-bold">Simule a mensalidade da sua escola</h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        A base já inclui {PLANO_ESCOLA.professoresInclusos} professores e{" "}
-        {PLANO_ESCOLA.alunosInclusos} alunos. Acima disso, você paga só pelos assentos a mais.
-      </p>
-
-      <div className="mt-6 space-y-6">
-        <label className="block">
-          <div className="mb-2 flex items-center justify-between text-sm font-semibold">
-            <span>Professores</span>
-            <span className="tabular-nums text-primary">{professores}</span>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={40}
-            value={professores}
-            onChange={(e) => setProfessores(Number(e.target.value))}
-            className="w-full accent-[var(--primary)]"
-          />
-        </label>
-
-        <label className="block">
-          <div className="mb-2 flex items-center justify-between text-sm font-semibold">
-            <span>Alunos</span>
-            <span className="tabular-nums text-primary">{alunos}</span>
-          </div>
-          <input
-            type="range"
-            min={10}
-            max={800}
-            step={10}
-            value={alunos}
-            onChange={(e) => setAlunos(Number(e.target.value))}
-            className="w-full accent-[var(--primary)]"
-          />
-        </label>
-      </div>
-
-      <div className="mt-6 rounded-2xl bg-muted/60 p-5">
-        <p className="text-[0.7rem] font-bold uppercase tracking-wider text-muted-foreground">
-          Mensalidade estimada
-        </p>
-        <p className="font-display text-3xl font-extrabold tabular-nums">
-          {formatarPreco(total)}
-          <span className="ml-1 text-sm font-normal text-muted-foreground">/mês</span>
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          dá <strong className="tabular-nums text-foreground">{formatarPreco(porAluno)}</strong> por
-          aluno por mês
-        </p>
-        <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
-          Base {formatarPreco(PLANO_ESCOLA.baseCentavos)} · professor extra{" "}
-          {formatarPreco(PLANO_ESCOLA.professorExtraCentavos)} · aluno extra{" "}
-          {formatarPreco(PLANO_ESCOLA.alunoExtraCentavos)}
-        </p>
-      </div>
-
+    <>
       {/* A escola tem dois caminhos, e o gratuito vem primeiro de propósito:
           nenhuma direção contrata antes de ver a plataforma funcionando. */}
       <Button className="mt-5 w-full" asChild>
@@ -268,7 +198,7 @@ function SimuladorEscola() {
           libera a chave de acesso da escola — é nessa validação que a gestão de turmas é aberta.
         </p>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -294,7 +224,6 @@ function Faq() {
 const ATALHOS = [
   { href: "#professor", texto: "Professor autônomo" },
   { href: "#escola", texto: "Escola" },
-  { href: "#aulas", texto: "Aulas online" },
 ]
 
 export function PlanosPage() {
@@ -316,12 +245,12 @@ export function PlanosPage() {
             Escolha como levar robótica para a sua sala de aula
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            Para o professor que dá aula sozinho, para a escola inteira ou para famílias que querem
-            aulas ao vivo. Comece de graça e mude de plano quando fizer sentido.
+            Para o professor que dá aula sozinho ou para a escola inteira. Comece de graça e mude de
+            plano quando fizer sentido.
           </p>
 
-          {/* A página atende três públicos diferentes; sem atalho, cada um
-              rola por duas seções que não são para ele. */}
+          {/* A página atende dois públicos diferentes; sem atalho, cada um
+              rola pela seção que não é para ele. */}
           <nav aria-label="Seções de planos" className="mt-8 flex flex-wrap justify-center gap-2">
             {ATALHOS.map((a) => (
               <a
@@ -389,40 +318,6 @@ export function PlanosPage() {
           </div>
 
           <Comparativo />
-
-          {/* Kit do plano anual */}
-          <div
-            className={`mt-10 grid items-center gap-8 rounded-3xl border bg-card p-8 shadow-sm transition-colors lg:grid-cols-[auto_1fr] ${
-              anual ? "border-amber-300 ring-2 ring-amber-200" : ""
-            }`}
-          >
-            <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-400 to-orange-600 text-white">
-              <Package className="h-12 w-12" strokeWidth={1.5} />
-            </div>
-            <div>
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-xl font-bold">
-                <Cpu className="h-5 w-5 text-amber-600" />
-                O que vem no Kit Arduino Básico
-                {anual && (
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-amber-800">
-                    incluído no seu plano
-                  </span>
-                )}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Incluído no plano anual, com frete para todo o Brasil. É o mesmo material usado na
-                trilha <strong>Arduino do Zero para Professores</strong>.
-              </p>
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {KIT_ARDUINO.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -437,7 +332,10 @@ export function PlanosPage() {
             <h2 className="mt-5 font-display text-3xl font-bold tracking-tight">Pacote Escola</h2>
             <p className="mt-3 text-muted-foreground">
               Você paga uma base pela plataforma e o resto por assento — cresce junto com a escola,
-              sem contrato que não cabe no orçamento.
+              sem contrato que não cabe no orçamento.{" "}
+              <a href="/escolas" className="font-semibold text-primary underline-offset-4 hover:underline">
+                Ver a página para escolas
+              </a>
             </p>
           </div>
 
@@ -452,6 +350,15 @@ export function PlanosPage() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-5 text-sm text-muted-foreground">
+                {PLANO_ESCOLA.consultoria}{" "}
+                <a
+                  href={PLANO_ESCOLA.consultoriaHref}
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Falar sobre consultoria
+                </a>
+              </p>
               <div className="mt-6 flex items-start gap-3 rounded-2xl border border-dashed p-4">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <div>
@@ -464,40 +371,13 @@ export function PlanosPage() {
               </div>
             </div>
 
-            <SimuladorEscola />
+            <SimuladorEscola>{(sim) => <AcoesSimulador {...sim} />}</SimuladorEscola>
           </div>
-        </div>
-      </section>
-
-      {/* Aulas online */}
-      <section id="aulas" className="scroll-mt-20 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border bg-background px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
-              <Video className="h-3.5 w-3.5" />
-              Novo
-            </span>
-            <h2 className="mt-5 font-display text-3xl font-bold tracking-tight">Aulas online</h2>
-            <p className="mt-3 text-muted-foreground">
-              Para famílias que querem robótica e programação para os filhos, com professor de
-              verdade ao vivo — sem depender da escola oferecer.
-            </p>
-          </div>
-
-          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-            {PLANOS_AULAS.map((plano) => (
-              <CardPlano key={plano.id} plano={plano} />
-            ))}
-          </div>
-
-          <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground">
-            {AULAS_NOTA}
-          </p>
         </div>
       </section>
 
       {/* Dúvidas */}
-      <section className="border-t bg-muted/30 py-20">
+      <section className="py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-bold tracking-tight">Dúvidas frequentes</h2>

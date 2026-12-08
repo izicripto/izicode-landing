@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/layout/site-footer"
 import { BannerInstalar } from "@/components/layout/banner-instalar"
 import { HomePage } from "@/pages/home"
 import { PlanosPage } from "@/pages/planos"
+import { EscolasPage } from "@/pages/escolas"
 import { ContatoPage } from "@/pages/contato"
 import { OnboardingPage } from "@/pages/onboarding"
 import { AuthProvider } from "@/lib/auth-context"
@@ -74,6 +75,15 @@ function App() {
             element={
               <SiteLayout>
                 <PlanosPage />
+              </SiteLayout>
+            }
+          />
+
+          <Route
+            path="/escolas"
+            element={
+              <SiteLayout>
+                <EscolasPage />
               </SiteLayout>
             }
           />

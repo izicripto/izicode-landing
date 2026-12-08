@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge"
  * Abertura do site.
  *
  * A Izicode tem duas linhas de negócio, e as duas precisam aparecer aqui:
- * a **plataforma**, que a pessoa contrata sozinha (professor autônomo,
- * escola por assentos, família com aulas online), e a **consultoria**,
+ * a **plataforma**, que a pessoa contrata sozinha (professor autônomo e
+ * escola por assentos), e a **consultoria**,
  * em que a equipe vai até a escola implantar o laboratório e formar os
  * professores.
  *

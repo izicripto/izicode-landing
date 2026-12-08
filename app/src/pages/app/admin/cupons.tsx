@@ -33,7 +33,7 @@ interface Cupom {
   usos?: number
 }
 
-const PLANOS_COBRAVEIS = ["pro_mensal", "pro_anual", "aulas_turma", "aulas_individual", "escola"]
+const PLANOS_COBRAVEIS = ["pro_mensal", "pro_anual", "escola"]
 const FORMATO_CODIGO = /^[A-Z0-9_-]{3,30}$/
 
 function descreverDesconto(c: Cupom) {

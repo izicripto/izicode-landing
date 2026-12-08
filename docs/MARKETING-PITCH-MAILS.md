@@ -26,7 +26,7 @@ As competências 5 e 10 da BNCC exigem que o aluno compreenda e utilize tecnolog
 
 Desenvolvemos uma plataforma que simplifica a vida do professor: um **Gerador de Projetos com IA** que cria roteiros completos alinhados aos ODS da ONU e à BNCC em segundos.
 
-A Izicode Edu já impactou mais de 5.000 alunos. Gostaria de te enviar nosso manual de implementação?
+A Izicode Edu já atendeu mais de 140 turmas e 2.902 alunos desde 2022. Gostaria de te enviar nosso manual de implementação?
 
 ---
 

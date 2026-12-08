@@ -17,6 +17,33 @@ import { useAuth } from "@/lib/auth-context"
 import { homeForRole } from "@/lib/roles"
 import { Button } from "@/components/ui/button"
 
+/**
+ * Destino guardado antes do login (RequireAuth, auth-guard.js), já como
+ * caminho interno. Quem guarda grava a URL completa, então ela é reduzida
+ * ao caminho e só vale se for deste mesmo site: começa com "/" e não com
+ * "//". O próprio onboarding não conta como destino.
+ */
+function destinoGuardado(): string | null {
+  let salvo: string | null = null
+  try {
+    salvo = sessionStorage.getItem("redirect_after_login")
+    sessionStorage.removeItem("redirect_after_login")
+  } catch {
+    return null
+  }
+  if (!salvo) return null
+  try {
+    const url = new URL(salvo, window.location.origin)
+    if (url.origin !== window.location.origin) return null
+    const caminho = url.pathname + url.search + url.hash
+    if (!caminho.startsWith("/") || caminho.startsWith("//")) return null
+    if (url.pathname.replace(/\/+$/, "") === "/onboarding") return null
+    return caminho
+  } catch {
+    return null
+  }
+}
+
 const inputClass =
   "w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
 
@@ -192,7 +219,9 @@ export function OnboardingPage() {
         })
       }
 
-      window.location.href = homeForRole(perfil, user.email)
+      // Quem chegou aqui tentando abrir outra página (uma compra, por
+      // exemplo) volta para ela; sem destino guardado, vai para o painel.
+      window.location.href = destinoGuardado() ?? homeForRole(perfil, user.email)
     } catch (e) {
       console.error("Erro ao concluir configuração:", e)
       setErro("Não foi possível salvar seu perfil agora. Tente novamente em instantes.")
@@ -245,6 +274,7 @@ export function OnboardingPage() {
                 <button
                   key={p.valor}
                   type="button"
+                  aria-pressed={ativo}
                   onClick={() => {
                     setPerfil(p.valor)
                     setEscola(null)
@@ -280,6 +310,7 @@ export function OnboardingPage() {
                 onChange={(e) => setCodigo(e.target.value.toUpperCase())}
                 onKeyDown={(e) => e.key === "Enter" && validarCodigo()}
                 placeholder="SEU CÓDIGO"
+                aria-label="Código da escola"
                 className={`${inputClass} text-center font-bold uppercase tracking-[0.2em]`}
               />
               <Button onClick={validarCodigo} disabled={validandoCodigo || !codigo.trim()}>

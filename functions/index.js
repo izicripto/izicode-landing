@@ -2,8 +2,71 @@ const functions = require("firebase-functions");
 const admin = require("firebase-admin");
 const axios = require("axios");
 const { avaliarCupom, normalizarCodigo } = require("./cupons");
+const vigencia = require("./vigencia");
+const escolaLib = require("./escola");
+const cal = require("./cal");
+const { enviarEmail, modelos, SITE } = require("./email");
+const qualificacao = require("./qualificacao");
 
 admin.initializeApp();
+
+/**
+ * Segredos do Secret Manager. Só as functions declaradas com
+ * `runWith({ secrets })` enxergam o valor, em process.env.
+ *
+ * Atenção ao publicar: o deploy FALHA se o segredo declarado não existir
+ * no projeto. Crie os dois antes (docs/DEPLOY-FUNCTIONS.md). Em execução,
+ * a falta do valor nunca derruba nada: o e-mail só deixa de sair, e o
+ * webhook do Cal.com recusa tudo.
+ */
+const SEGREDO_EMAIL = 'RESEND_API_KEY';
+const SEGREDO_CAL = 'CAL_WEBHOOK_SECRET';
+
+/** Configuração que não é segredo: endereços de e-mail e interruptores. */
+function cfgEmail() {
+    const c = functions.config().email || {};
+    return {
+        replyTo: process.env.EMAIL_REPLY_TO || c.reply_to || undefined,
+        // Para onde vai o aviso de "reunião agendada". Sem isso, só o
+        // Telegram (se configurado) avisa.
+        interno: process.env.EMAIL_INTERNO || c.interno || null
+    };
+}
+
+/** Envia um modelo já montado. Nunca lança (ver functions/email.js). */
+function mandar(para, modelo) {
+    return enviarEmail({ para, ...modelo, replyTo: cfgEmail().replyTo });
+}
+
+/** Mensagem no Telegram da equipe, se estiver configurado. Nunca lança. */
+async function notificarTelegram(texto) {
+    const config = functions.config().telegram;
+    if (!config || !config.token || !config.chat_id) return false;
+    try {
+        const r = await fetch(`https://api.telegram.org/bot${config.token}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            // Texto puro, sem parse_mode: o conteúdo vem de formulário e um
+            // "_" ou "*" solto no nome da escola fazia o Telegram recusar a
+            // mensagem inteira.
+            body: JSON.stringify({ chat_id: config.chat_id, text: texto })
+        });
+        return r.ok;
+    } catch (error) {
+        console.error("Telegram: falha ao notificar:", error.message);
+        return false;
+    }
+}
+
+/** E-mail de uma conta: o do documento ou, na falta, o do Firebase Auth. */
+async function emailDaConta(uid, userData) {
+    if (userData && userData.email) return userData.email;
+    try {
+        return (await admin.auth().getUser(uid)).email || null;
+    } catch (_) {
+        return null;
+    }
+}
 
 /** Precisa ser a mesma string de isPlatformOwner() em firestore.rules e de
  *  PLATFORM_OWNER_EMAIL no app. */
@@ -41,45 +104,89 @@ function idDeDocumentoValido(id) {
     );
 }
 
-exports.newLeadNotification = functions.firestore.document('leads/{leadId}').onCreate(async (snap, context) => {
-    const lead = snap.data();
-    const config = functions.config().telegram;
+/**
+ * Lead novo (formulário de contato).
+ *
+ * O aviso que importa para a equipe deixou de ser "chegou um lead": é
+ * "tem reunião agendada", e esse sai do calWebhook. Aqui o lead comum só
+ * é registrado, qualificado e confirmado por e-mail a quem escreveu.
+ *
+ *  - a qualificação é refeita no servidor: o navegador calcula a dele só
+ *    para decidir qual tela mostrar, e não é fonte de verdade;
+ *  - a confirmação vai no máximo uma vez por dia para cada endereço, e sem
+ *    nenhum texto livre do formulário — a coleção aceita escrita anônima,
+ *    e sem esse limite o nosso remetente viraria disparador de mensagem
+ *    alheia;
+ *  - Telegram a cada lead só com `leads.telegram="todos"` na configuração.
+ */
+exports.newLeadNotification = functions
+    .runWith({ secrets: [SEGREDO_EMAIL] })
+    .firestore.document('leads/{leadId}')
+    .onCreate(async (snap) => {
+        const lead = snap.data() || {};
 
-    if (!config || !config.token || !config.chat_id) {
-        console.error("Telegram config missing");
+        // Leads criados pelo próprio servidor (webhook do Cal.com,
+        // pendência de pagamento) já têm o seu aviso.
+        if (lead.origemServidor) return null;
+
+        const ehEscola = lead.role === 'school';
+        const dadosEscola = lead.escola && typeof lead.escola === 'object' ? lead.escola : {};
+        const q = ehEscola ? qualificacao.qualificarLead(dadosEscola) : { qualificado: false, motivos: [] };
+
+        try {
+            await snap.ref.set({
+                qualificado: q.qualificado,
+                qualificacaoMotivos: q.motivos,
+                // Cópia em minúsculas para o webhook do Cal.com achar o lead
+                // pelo e-mail sem depender de como a pessoa digitou.
+                emailNormalizado: typeof lead.email === 'string' ? lead.email.trim().toLowerCase() : null
+            }, { merge: true });
+        } catch (error) {
+            console.error('Lead: não foi possível gravar a qualificação:', error.message);
+        }
+
+        const email = typeof lead.email === 'string' ? lead.email.trim().toLowerCase() : '';
+        if (email) {
+            let recente = false;
+            try {
+                const outros = await admin.firestore().collection('leads')
+                    .where('emailNormalizado', '==', email).limit(5).get();
+                const umDia = Date.now() - vigencia.DIA_MS;
+                recente = outros.docs.some((d) =>
+                    d.id !== snap.id && (vigencia.paraMs((d.data() || {}).createdAt) || 0) > umDia);
+            } catch (error) {
+                // Na dúvida, não envia: melhor uma confirmação a menos do
+                // que virar canal de spam.
+                recente = true;
+                console.error('Lead: falha ao conferir repetição:', error.message);
+            }
+            if (!recente) {
+                await mandar(email, modelos.leadRecebido({
+                    nome: lead.name,
+                    escola: ehEscola,
+                    qualificado: q.qualificado,
+                    urlAgenda: `${SITE}/contato?plano=escola`,
+                    urlDemo: ehEscola ? `${SITE}/onboarding` : `${SITE}/login.html`
+                }));
+            }
+        }
+
+        if ((functions.config().leads || {}).telegram === 'todos') {
+            await notificarTelegram(
+                `Novo lead pelo formulário\n` +
+                `Nome: ${lead.name || '—'}\n` +
+                `E-mail: ${lead.email || '—'}\n` +
+                // O formulário grava `schoolName`; leads antigos não tinham
+                // o campo e a mensagem dizia sempre "Não informada".
+                `Escola: ${lead.schoolName || dadosEscola.nome || 'Não informada'}\n` +
+                `Perfil: ${lead.role || 'Não informado'}\n` +
+                (ehEscola ? `Qualificado para reunião: ${q.qualificado ? 'sim' : 'não'}\n` : '') +
+                `Mensagem: ${String(lead.message || 'Sem mensagem').slice(0, 500)}`
+            );
+        }
+
         return null;
-    }
-
-    const TELEGRAM_TOKEN = config.token;
-    const TELEGRAM_CHAT_ID = config.chat_id;
-
-    const message = `🟢 *Novo Lead via Formulário Interno*
-📅 ${new Date().toLocaleString('pt-BR')}
-
-*Nome:* ${lead.name}
-*Email:* ${lead.email}
-*Escola:* ${lead.schoolName || 'Não informada'}
-*Cargo:* ${lead.role || 'Não informado'}
-
-*Mensagem:* ${lead.message || 'Sem mensagem adicional'}`;
-
-    try {
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                chat_id: TELEGRAM_CHAT_ID,
-                text: message,
-                parse_mode: "Markdown"
-            })
-        });
-        console.log("Telegram notification sent successfully");
-    } catch (error) {
-        console.error("Error sending Telegram notification", error);
-    }
-
-    return null;
-});
+    });
 
 /**
  * AbacatePay Webhook - libera o plano PRO (professor autônomo) ou ativa
@@ -321,9 +428,14 @@ const ABACATEPAY_API = 'https://api.abacatepay.com/v2';
 const ABACATEPAY_PLANS = {
     professor_pro: { name: 'Izicode Edu - Professor PRO', priceCents: 3990, tipo: 'assinatura' },
     pro_mensal: { name: 'Izicode Edu - Professor PRO', priceCents: 3990, tipo: 'assinatura' },
-    pro_anual: { name: 'Izicode Edu - PRO Anual + Kit Arduino', priceCents: 39700, tipo: 'assinatura' },
-    aulas_turma: { name: 'Izicode Edu - Turma Online', priceCents: 14900, tipo: 'assinatura' },
-    aulas_individual: { name: 'Izicode Edu - Aula Individual', priceCents: 39900, tipo: 'assinatura' },
+    pro_anual: { name: 'Izicode Edu - PRO Anual', priceCents: 39700, tipo: 'assinatura' },
+    // Aulas online ao vivo saíram da venda: dependiam de professor da equipe.
+    // Os ids ficam aqui, marcados, só para a recusa ter mensagem própria.
+    // Cobranças antigas desses planos que ainda estejam pendentes continuam
+    // sendo liberadas: webhook, confirmPayment e reconciliarPagamentos leem
+    // o documento em 'payments' e não passam por esta tabela.
+    aulas_turma: { name: 'Izicode Edu - Turma Online', priceCents: 14900, tipo: 'assinatura', foraDeVenda: true },
+    aulas_individual: { name: 'Izicode Edu - Aula Individual', priceCents: 39900, tipo: 'assinatura', foraDeVenda: true },
     // A escola não tem preço fixo: o valor sai da contagem de assentos, e a
     // liberação depende de conferência humana. Ver calcularEscola abaixo.
     escola: { name: 'Izicode Edu - Pacote Escola', priceCents: null, tipo: 'escola' }
@@ -375,6 +487,17 @@ async function resolverCupom(codigoBruto, plan, precoCentavos) {
     return { codigo, ...r };
 }
 
+/** Recusa plano que não é mais vendido — vale para cupom e para cobrança nova. */
+function recusarSeForaDeVenda(plan) {
+    const planConfig = ABACATEPAY_PLANS[plan];
+    if (planConfig && planConfig.foraDeVenda) {
+        throw new functions.https.HttpsError(
+            'invalid-argument',
+            'Este plano não está mais à venda.'
+        );
+    }
+}
+
 /** Preço do plano calculado no servidor — o mesmo que o checkout cobra. */
 function precoDoPlano(plan, data) {
     const planConfig = ABACATEPAY_PLANS[plan];
@@ -394,6 +517,7 @@ exports.validarCupom = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError('unauthenticated', 'Entre na sua conta para usar um cupom.');
     }
     const { plan, cupom } = data || {};
+    recusarSeForaDeVenda(plan);
     const precoCentavos = precoDoPlano(plan, data || {});
     if (!precoCentavos) {
         throw new functions.https.HttpsError('invalid-argument', `Plano desconhecido: ${plan}`);
@@ -418,6 +542,7 @@ exports.createAbacatePayCheckout = functions.https.onCall(async (data, context) 
     if (!planConfig) {
         throw new functions.https.HttpsError('invalid-argument', `Plano desconhecido: ${plan}`);
     }
+    recusarSeForaDeVenda(plan);
 
     const apiKey = functions.config().abacatepay?.api_key;
     if (!apiKey) {
@@ -429,38 +554,37 @@ exports.createAbacatePayCheckout = functions.https.onCall(async (data, context) 
     // um valor do cliente seria deixar qualquer pessoa assinar por R$ 0,01.
     let priceCents = planConfig.priceCents;
     let contagem = null;
-    let escolaId = schoolId || null;
+    let escolaId = null;
     let nomeEscola = null;
 
     if (planConfig.tipo === 'escola') {
         contagem = calcularEscola(data.professores, data.alunos);
         priceCents = contagem.totalCentavos;
 
-        // A qual escola este pagamento pertence sai do perfil de quem está
-        // pagando, não do que o navegador mandou — senão daria para pagar
-        // uma cobrança e apontá-la para a escola de outra pessoa. Sem isso,
-        // o pagamento também ficaria órfão e a equipe não saberia qual
-        // instituição validar.
+        // A cobrança de escola só existe para uma escola que já existe e
+        // que é de quem está pagando. O pagamento ativa a escola sozinho,
+        // sem ninguém da equipe conferir — então "qual escola" não pode ser
+        // um palpite: sem isso, alguém pagaria e não teria o que ativar, ou
+        // apontaria a cobrança para a escola de outra pessoa.
+        //
+        // O id sai do perfil; o que o navegador mandou só serve se o perfil
+        // não tiver nenhum. Nos dois casos vale a mesma prova: o documento
+        // da escola diz que esta conta é a gestora (adminId).
         const perfil = await admin.firestore().collection('users').doc(context.auth.uid).get();
         const doPerfil = perfil.exists ? (perfil.data() || {}).schoolId : null;
-        if (doPerfil) {
-            escolaId = doPerfil;
-            const escola = await admin.firestore().collection('schools').doc(escolaId).get();
-            nomeEscola = escola.exists ? (escola.data() || {}).name || null : null;
-        } else if (escolaId && !idDeDocumentoValido(escolaId)) {
-            // veio do cliente e nem sequer é um id possível: descarta antes
-            // de montar caminho com ele.
-            escolaId = null;
-        } else if (escolaId) {
-            // schoolId veio só do cliente: aceita apenas se a escola existir
-            // e a pessoa for a administradora cadastrada nela.
-            const escola = await admin.firestore().collection('schools').doc(escolaId).get();
-            if (!escola.exists || (escola.data() || {}).adminId !== context.auth.uid) {
-                escolaId = null;
-            } else {
-                nomeEscola = (escola.data() || {}).name || null;
-            }
+        const candidato = doPerfil || schoolId;
+        const escola = idDeDocumentoValido(candidato)
+            ? await admin.firestore().collection('schools').doc(candidato).get()
+            : null;
+        if (!escola || !escola.exists || (escola.data() || {}).adminId !== context.auth.uid) {
+            throw new functions.https.HttpsError(
+                'failed-precondition',
+                'Crie a sua escola antes de contratar: a cobrança é feita pela conta de gestão da escola.',
+                { motivo: 'sem-escola' }
+            );
         }
+        escolaId = escola.id;
+        nomeEscola = (escola.data() || {}).name || null;
     }
 
     // Cupom: avaliado aqui, no servidor, sobre o preço que o servidor
@@ -598,7 +722,7 @@ exports.createAbacatePayCheckout = functions.https.onCall(async (data, context) 
  * A diferença de tratamento entre professor/família e escola é regra de
  * negócio, não detalhe técnico:
  *
- *  - professor e família: pagou, liberou. É autoatendimento de ponta a ponta.
+ *  - professor (e cobranças antigas de aulas online): pagou, liberou. É autoatendimento de ponta a ponta.
  *  - escola: pagou, NÃO liberou. O acesso à gestão de turmas depende de a
  *    equipe conferir a instituição e validar a chave da escola. Contrato
  *    com instituição envolve nota, dados de alunos menores de idade e

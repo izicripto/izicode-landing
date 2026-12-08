@@ -19,7 +19,6 @@ import { useAuth } from "@/lib/auth-context"
 import { isProUser } from "@/lib/roles"
 import {
   PLANOS_PROFESSOR,
-  PLANOS_AULAS,
   PLANO_ESCOLA,
   NOMES_PLANO,
   calcularEscola,
@@ -42,10 +41,7 @@ import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/toast"
 
 /** Planos que a própria pessoa contrata sozinha, sem passar pelo comercial. */
-const AUTOATENDIMENTO = [
-  ...PLANOS_PROFESSOR.filter((p) => p.precoCentavos > 0),
-  ...PLANOS_AULAS,
-]
+const AUTOATENDIMENTO = PLANOS_PROFESSOR.filter((p) => p.precoCentavos > 0)
 
 /**
  * Quantas vezes tentar confirmar sozinho antes de pedir para a pessoa
@@ -542,8 +538,11 @@ export function AssinaturaPage() {
             <p className="text-muted-foreground">
               <strong className="text-foreground">Como funciona depois do pagamento:</strong> a gestão
               de turmas <em>não</em> é liberada automaticamente. Nossa equipe confere os dados da
-              instituição, valida a chave de acesso da escola e entra em contato em até um dia útil —
-              é nessa conversa que combinamos a implantação com os professores.
+              instituição, valida a chave de acesso da escola e entra em contato em até um dia útil.{" "}
+              {PLANO_ESCOLA.consultoria}{" "}
+              <Link to={PLANO_ESCOLA.consultoriaHref} className="font-semibold text-primary hover:underline">
+                Falar sobre consultoria
+              </Link>
             </p>
           </div>
 

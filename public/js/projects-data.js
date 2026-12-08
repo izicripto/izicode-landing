@@ -14,7 +14,7 @@ export const projects = [
         grade: "Ensino Fundamental II (8º e 9º ano)",
         image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 9 - Indústria, Inovação e Infraestrutura",
-        bncc: ["EF08TEC04", "EF09TEC01"],
+        bncc: ["EF08CO04", "EF09CO02"],
         teacherGuide: {
             objective: "Ensinar lógica de controle em malha fechada e calibração de sensores analógicos.",
             skills: ["Resolução de problemas", "Pensamento Algorítmico", "Colaboração"],
@@ -150,7 +150,7 @@ void parar() {
         grade: "Ensino Fundamental I (3º ao 5º ano)",
         image: "https://images.unsplash.com/photo-1595246140625-573b715d11dc?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 12 - Consumo e Produção Responsáveis",
-        bncc: ["EF05CI04", "EF15AR26"],
+        bncc: ["EF05CI05", "EF15AR26"],
         teacherGuide: {
             objective: "Introduzir os fundamentos da lógica de programação (colisão e variáveis) aplicada à conscientização ambiental.",
             skills: ["Pensamento Sistêmico", "Consciência Ecológica", "Lógica de Blocos"],
@@ -191,7 +191,7 @@ Incentive os alunos a buscarem sons reais (como garrafas quebrando ou papel amas
         grade: "Ensino Fundamental II (6º e 7º ano)",
         image: "https://images.unsplash.com/photo-1590055531615-f16d3698cc88?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 13 - Ação Contra a Mudança Global do Clima",
-        bncc: ["EF06CI13", "EF07TEC02"],
+        bncc: ["EF07CI02", "EF06CO02"],
         teacherGuide: {
             objective: "Ensinar a coleta e interpretação de dados ambientais reais usando sensores digitais.",
             skills: ["Análise de Dados", "Investigação Científica", "Alfabetização Climática"],
@@ -231,7 +231,7 @@ Peça aos grupos para medirem a temperatura em diferentes locais: perto da janel
         grade: "Ensino Fundamental I (Todas as idades)",
         image: "https://images.unsplash.com/photo-1550985543-f47f38aee65e?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 4 - Educação de Qualidade",
-        bncc: ["EF15AR13", "EF04CI01"],
+        bncc: ["EF15AR15", "EF05CI01"],
         teacherGuide: {
             objective: "Explorar a condutividade elétrica de materiais orgânicos e fechar circuitos usando o corpo humano.",
             skills: ["Criatividade Musical", "Circuitos Básicos", "Curiosidade Científica"],
@@ -316,7 +316,7 @@ Exporte os modelos em formato \`.STL\`. Se a escola possuir uma impressora 3D, i
         grade: "Ensino Médio",
         image: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 9 - Inovação",
-        bncc: ["EM13TEC04", "EM13MAT403"],
+        bncc: ["EM13CO10", "EM13MAT315"],
         teacherGuide: {
             objective: "Mostrar que um assistente baseado em regras responde por correspondência de texto, e não por compreensão.",
             skills: ["Condicionais encadeadas", "Manipulação de texto", "Leitura crítica de IA"],
@@ -383,7 +383,7 @@ O Chatbot "pensa" de verdade ou ele apenas reage ao que foi programado? Como pod
         grade: "Ensino Fundamental II (6º ano)",
         image: "https://images.unsplash.com/photo-1521791136064-7986c2923216?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 11 - Cidades Sustentáveis",
-        bncc: ["EF06CI04"],
+        bncc: ["EF06CO02"],
         teacherGuide: {
             objective: "Ensinar controle de tempo e de sequência: o computador decidindo o que acontece e por quanto tempo.",
             skills: ["Sequência lógica", "Temporização", "Leitura de circuito simples"],
@@ -472,7 +472,7 @@ Recrie um dos primeiros videogames da história. O objetivo é controlar uma raq
         grade: "Ensino Fundamental II (6º ano)",
         image: "https://images.unsplash.com/photo-1519709042477-8d67af318bc5?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 9 - Inovação",
-        bncc: ["EF06CI13"],
+        bncc: ["EF06MA27", "EF06CO02"],
         teacherGuide: {
             objective: "Tornar visível o campo magnético da Terra, e mostrar por que um sensor precisa ser calibrado antes de servir.",
             skills: ["Magnetismo terrestre", "Calibração de sensor", "Orientação espacial"],
@@ -512,7 +512,7 @@ O que acontece se você aproximar um imã ou um celular da bússola? Os dados co
         grade: "Ensino Médio",
         image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 9 - Indústria e Inovação",
-        bncc: ["EM13TEC03"],
+        bncc: ["EM13CO16"],
         teacherGuide: {
             objective: "Ensinar o ângulo como grandeza que se controla por código, ligando matemática e movimento mecânico.",
             skills: ["Ângulo e amplitude", "Controle de servomotor", "Montagem mecânica"],
@@ -607,7 +607,7 @@ Cada dupla apresenta sua história para outra dupla jogar. A turma avalia: as du
         grade: "Ensino Fundamental II (7º e 8º ano)",
         image: "images/arduino.png",
         ods: "ODS 2 - Fome Zero e Agricultura Sustentável",
-        bncc: ["EF07CI08"],
+        bncc: ["EF07CO03", "EF08CO04"],
         teacherGuide: {
             objective: "Ensinar leitura analógica, calibração de sensores e automação aplicada à agricultura sustentável.",
             skills: ["Investigação científica", "Pensamento Algorítmico", "Sustentabilidade"],
@@ -704,7 +704,7 @@ Cada grupo apresenta sua tabela de calibração (valor no ar, valor na água) e 
         grade: "Ensino Fundamental II (6º e 7º ano)",
         image: "images/microbit.png",
         ods: "ODS 3 - Saúde e Bem-Estar",
-        bncc: ["EF06CI06"],
+        bncc: ["EF06CO02"],
         teacherGuide: {
             objective: "Ensinar a transformar movimento físico em dado contável, e a discutir o erro de medição do sensor.",
             skills: ["Leitura de acelerômetro", "Noção de erro de medição", "Autocuidado e saúde"],
@@ -839,7 +839,7 @@ Teste em duplas: cada aluno digita 5 contas (incluindo uma divisão por zero de 
         grade: "Ensino Fundamental II (7º ano)",
         image: "images/arduino.png",
         ods: "ODS 9 - Inovação",
-        bncc: ["EF07TEC01"],
+        bncc: ["EF07CO03"],
         teacherGuide: {
             objective: "Ensinar medição de distância com sensor ultrassônico e resposta proporcional com tons de buzzer.",
             skills: ["Pensamento Algorítmico", "Resolução de problemas", "Medidas e grandezas"],
@@ -935,7 +935,7 @@ Cada grupo demonstra o alarme com a mão em 3 distâncias (ex: 80 cm, 40 cm, 10 
         grade: "Ensino Fundamental II (6º ao 8º ano)",
         image: "images/microbit.png",
         ods: "ODS 4 - Educação de Qualidade",
-        bncc: ["EF06MA16"],
+        bncc: ["EF07CO01", "EF08CO02"],
         teacherGuide: {
             objective: "Ensinar a guardar e comparar uma sequência que cresce, unindo memória de curto prazo e lógica de lista.",
             skills: ["Sequência e lista", "Comparação de padrões", "Persistência diante do erro"],
@@ -1067,7 +1067,7 @@ Festival de curtas: cada grupo exibe sua animação (30 a 60 segundos) e a turma
         grade: "Ensino Fundamental II (6º e 7º ano)",
         image: "images/arduino.png",
         ods: "ODS 13 - Ação Contra Mudança do Clima",
-        bncc: ["EF06CI13"],
+        bncc: ["EF07CI02", "EF06CO02"],
         teacherGuide: {
             objective: "Ensinar conversão de leitura analógica em grandeza física (temperatura) e exibição em faixas com LEDs.",
             skills: ["Grandezas e medidas", "Pensamento Algorítmico", "Investigação científica"],
@@ -1150,7 +1150,7 @@ Cada grupo registra a temperatura da sala, do pátio (sol e sombra) e da mão fe
         duration: "6 aulas",
         grade: "Ensino Fundamental II (8º e 9º ano)",
         ods: "ODS 9 - Indústria e Inovação",
-        bncc: ["EF08TEC04", "EF09TEC01"],
+        bncc: ["EF08CO04", "EF09CO02"],
         teacherGuide: {
             objective: "Ensinar o laço fechado entre sensor e ação: medir, decidir e agir, repetidamente e sem intervenção humana.",
             skills: ["Laço de decisão", "Programação em blocos NEPO", "Calibração de distância"],
@@ -1187,7 +1187,7 @@ Use o Open Roberta Lab (lab.open-roberta.org) para programar visualmente e expor
         duration: "3 aulas",
         grade: "Ensino Fundamental II (6º e 7º ano)",
         ods: "ODS 4 - Educação de Qualidade",
-        bncc: ["EF06CI04", "EF15AR13"],
+        bncc: ["EF69AR20", "EF06CO02"],
         teacherGuide: {
             objective: "Ensinar a mapear uma grandeza contínua, a luz, em faixas discretas que viram notas musicais.",
             skills: ["Leitura de sensor analógico", "Faixas e limiares", "Expressão musical"],
@@ -1217,7 +1217,7 @@ Quanto mais luz, mais aguda a nota. Cubra o sensor para tocar notas graves!
         duration: "1 aula",
         grade: "Ensino Fundamental I (4º e 5º ano)",
         ods: "ODS 4 - Educação de Qualidade",
-        bncc: ["EF04MA27"],
+        bncc: ["EF04MA26", "EF05MA22"],
         teacherGuide: {
             objective: "Introduzir aleatoriedade e resposta a evento físico, com um objeto que a turma já usa em jogos.",
             skills: ["Número aleatório", "Evento de movimento", "Noção de probabilidade"],
@@ -1247,7 +1247,7 @@ Adicione animação de "rolagem" antes de mostrar o número final!
         duration: "8 aulas",
         grade: "Ensino Médio",
         ods: "ODS 9 - Inovação",
-        bncc: ["EM13TEC03", "EM13MAT307"],
+        bncc: ["EM13CO16"],
         teacherGuide: {
             objective: "Ligar coordenadas cartesianas a movimento mecânico: o desenho planejado vira trajetória no papel.",
             skills: ["Plano cartesiano", "Controle coordenado de motores", "Precisão mecânica"],
@@ -1279,7 +1279,7 @@ Inspirado em projetos do Open Roberta. Crie um plotter XY que desenha usando ser
         duration: "5 aulas",
         grade: "Ensino Fundamental II (7º e 8º ano)",
         ods: "ODS 2 - Fome Zero",
-        bncc: ["EF07CI08", "EF08TEC04"],
+        bncc: ["EF07CO03", "EF08CO04"],
         teacherGuide: {
             objective: "Ensinar limiar de acionamento: o sistema decide sozinho quando agir, a partir de um valor de referência.",
             skills: ["Limiar de decisão", "Leitura de umidade do solo", "Consciência sobre uso de água"],
@@ -1313,7 +1313,7 @@ Projeto do Open Roberta adaptado. Use sensor de umidade para automatizar irriga�
         duration: "4 aulas",
         grade: "Ensino Fundamental II (8º e 9º ano)",
         ods: "ODS 11 - Cidades Inteligentes",
-        bncc: ["EF08TEC04"],
+        bncc: ["EF08CO04", "EF09CO03"],
         teacherGuide: {
             objective: "Ensinar a inferir direção pela ordem em que dois sensores são acionados, e não apenas a contar eventos.",
             skills: ["Ordem de eventos", "Lógica de entrada e saída", "Leitura de dados de ocupação"],
@@ -1343,7 +1343,7 @@ Usado em lojas, ônibus e controle de lotação.
         duration: "2 aulas",
         grade: "Ensino Fundamental II (6º ano)",
         ods: "ODS 4 - Educação de Qualidade",
-        bncc: ["EF06MA16"],
+        bncc: ["EF06MA24", "EF06CO02"],
         teacherGuide: {
             objective: "Ensinar a medir o intervalo entre dois eventos, transformando tempo de reação em número comparável.",
             skills: ["Medição de tempo", "Leitura de evento de botão", "Comparação de resultados"],
@@ -1375,7 +1375,7 @@ Projeto do Open Roberta. Crie um jogo que testa tempo de reação.
         duration: "6 aulas",
         grade: "Ensino Médio",
         ods: "ODS 13 - Ação Climática",
-        bncc: ["EM13TEC04", "EM13CNT301"],
+        bncc: ["EM13CO12", "EM13CNT301"],
         teacherGuide: {
             objective: "Ensinar leitura simultânea de vários sensores e a interpretar o conjunto, não cada número isolado.",
             skills: ["Leitura de múltiplos sensores", "Interpretação de dados ambientais", "Argumentação com evidência"],
@@ -1407,7 +1407,7 @@ Inspirado em projetos do Open Roberta. Monitore múltiplos sensores ambientais.
         duration: "7 aulas",
         grade: "Ensino Médio",
         ods: "ODS 9 - Inovação",
-        bncc: ["EM13TEC03"],
+        bncc: ["EM13CO16"],
         teacherGuide: {
             objective: "Ensinar a comparar dois sinais para inferir posição, princípio usado em localização por som e por rádio.",
             skills: ["Comparação de sinais", "Noção de intensidade sonora", "Depuração de leitura ruidosa"],
@@ -1440,7 +1440,7 @@ Projeto avançado do Open Roberta. Robô localiza fonte sonora por triangulaçã
         duration: "3 aulas",
         grade: "Ensino Fundamental II (7º ano)",
         ods: "ODS 4 - Educação de Qualidade",
-        bncc: ["EF07LP01"],
+        bncc: ["EF07CO06"],
         teacherGuide: {
             objective: "Ensinar codificação: transformar letras em sinais combinados e recuperar a mensagem do outro lado.",
             skills: ["Codificação e decodificação", "Ritmo e precisão", "Comunicação a distância"],
@@ -1470,7 +1470,7 @@ Envie mensagens entre dois Micro:bits usando rádio!
         duration: "4 aulas",
         grade: "Ensino Fundamental II (9º ano)",
         ods: "ODS 9 - Inovação",
-        bncc: ["EF09CI03"],
+        bncc: ["EF09MA07", "EF09CO02"],
         teacherGuide: {
             objective: "Ensinar velocidade como distância dividida por tempo, com a turma medindo as duas em vez de recebê-las prontas.",
             skills: ["Relação distância e tempo", "Medição com sensores", "Análise de resultado experimental"],
@@ -1533,7 +1533,7 @@ Diferente do Arduino, o Raspberry Pi é um computador completo. Neste projeto, o
         grade: "Ensino Médio e Técnico",
         image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=800", // Gaming/Hardware
         ods: "ODS 9 - Indústria, Inovação e Infraestrutura",
-        bncc: ["EM13MAT315", "EM13LGG701"],
+        bncc: ["EM13CO26", "EM13LGG701"],
         teacherGuide: {
             objective: "Ensinar montagem de um sistema completo, do sistema operacional aos periféricos, e discutir preservação digital e direito de uso.",
             skills: ["Administração de sistema Linux", "Configuração de periféricos", "Ética no uso de software"],
@@ -1578,7 +1578,7 @@ Discuta com a turma: Qual a importância de preservar jogos antigos? Por que exi
         grade: "Ensino Fundamental II e Médio",
         image: "https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 2 - Fome Zero",
-        bncc: ["EF08TEC04", "EM13TEC04"],
+        bncc: ["EF08CO04", "EM13CO07"],
         teacherGuide: {
             objective: "Explorar a automação aplicada à sustentabilidade e monitoramento remoto via IoT.",
             skills: ["Domínio de ferramentas cloud", "Eletrônica aplicada", "Análise de dados"],
@@ -1676,7 +1676,7 @@ void onBombaStatusChange()  {
         duration: "3 aulas",
         grade: "Ensino Médio",
         ods: "ODS 11 - Cidades Inteligentes",
-        bncc: ["EM13TEC05"],
+        bncc: ["EM13CO07"],
         teacherGuide: {
             objective: "Ensinar que um estado físico pode ser espelhado na nuvem quase em tempo real, e o que acontece quando a conexão cai.",
             skills: ["Comunicação com a nuvem", "Leitura de sensor magnético", "Tratamento de perda de conexão"],
@@ -1711,7 +1711,7 @@ Use o método \`ArduinoCloud.update()\` com frequência no loop para garantir qu
         duration: "5 aulas",
         grade: "Ensino Médio e Técnico",
         ods: "ODS 9 - Inovação",
-        bncc: ["EM13TEC04"],
+        bncc: ["EM13CO07", "EM13CO01"],
         teacherGuide: {
             objective: "Ensinar a consumir uma API REST autenticada, levando dados do hardware para uma interface própria.",
             skills: ["Requisição HTTP autenticada", "Leitura de JSON", "Construção de interface"],
@@ -1756,7 +1756,7 @@ Como essa integração permite criar apps mobile nativos ou sistemas de gestão 
         grade: "Ensino Fundamental II (8º e 9º ano)",
         image: "https://images.unsplash.com/photo-1593344484962-796055d4a3a4?auto=format&fit=crop&q=80&w=800",
         ods: "ODS 9 - Indústria e Inovação",
-        bncc: ["EF08TEC04", "EF09TEC01"],
+        bncc: ["EF08CO04", "EF09CO02"],
         teacherGuide: {
             objective: "Demonstrar a aplicação de sensores em sistemas de segurança e medir a velocidade de resposta humana.",
             skills: ["Física do som", "Lógica condicional", "Design de interface sonora"],
@@ -1833,7 +1833,7 @@ void loop() {
         duration: "2 aulas",
         grade: "Ensino Fundamental II (6º e 7º ano)",
         ods: "ODS 13 - Ação Climática",
-        bncc: ["EF06CI13", "EF07TEC02"],
+        bncc: ["EF07CI02", "EF07CO05"],
         teacherGuide: {
             objective: "Ensinar o uso de biblioteca externa para controlar um periférico, e a formatar a saída para quem vai ler.",
             skills: ["Uso de biblioteca", "Formatação de saída", "Leitura de temperatura e umidade"],
@@ -1868,7 +1868,7 @@ Use caracteres especiais! A biblioteca LCD permite criar o símbolo de grau (°)
         duration: "5 aulas",
         grade: "Ensino Médio e Técnico",
         ods: "ODS 16 - Paz, Justiça e Instituições Eficazes",
-        bncc: ["EM13TEC05"],
+        bncc: ["EM13CO16"],
         teacherGuide: {
             objective: "Ensinar controle de estado e comparação de sequência digitada, base de qualquer sistema de autenticação.",
             skills: ["Controle de estado", "Comparação de sequência", "Integração entre teclado e atuador"],

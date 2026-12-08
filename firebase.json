@@ -7,6 +7,23 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "source": "/shop-kit.html",
+        "destination": "/planos",
+        "type": 301
+      },
+      {
+        "source": "/2027",
+        "destination": "/escolas",
+        "type": 301
+      },
+      {
+        "source": "/2027/**",
+        "destination": "/escolas",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "/onboarding",
@@ -18,6 +35,10 @@
       },
       {
         "source": "/planos",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/escolas",
         "destination": "/index.html"
       },
       {

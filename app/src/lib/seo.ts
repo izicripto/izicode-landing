@@ -77,7 +77,7 @@ export function useSeo({ titulo, descricao, caminho, imagem }: DadosSeo) {
  * Título até ~60 caracteres e descrição até ~155: além disso o Google
  * corta no meio da frase no resultado da busca. Cada um usa as palavras
  * que a pessoa realmente digita — "plano de aula robótica", "laboratório
- * maker", "aula de robótica online" — em vez de linguagem interna.
+ * maker", "robótica para escolas" — em vez de linguagem interna.
  */
 export const SEO_PAGINAS = {
   home: {
@@ -91,8 +91,15 @@ export const SEO_PAGINAS = {
     titulo: "Planos e preços — Izicode Edu",
     descricao:
       "Plano gratuito para sempre, PRO com IA ilimitada a partir de R$ 39,90/mês, " +
-      "pacote Escola por professores e alunos, e aulas de robótica online para famílias.",
+      "e pacote Escola cobrado por professores e alunos. Pagamento por Pix.",
     caminho: "/planos",
+  },
+  escolas: {
+    titulo: "Robótica e cultura maker para escolas — Izicode Edu",
+    descricao:
+      "Plataforma de robótica educacional para a escola inteira: planos de aula com IA, trilhas " +
+      "para professores e gestão de turmas. Simule o preço por professores e alunos.",
+    caminho: "/escolas",
   },
   contato: {
     titulo: "Fale com a Izicode Edu — demonstração e consultoria",

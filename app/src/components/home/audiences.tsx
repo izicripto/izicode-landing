@@ -4,14 +4,14 @@ import { GraduationCap, School, Users, ArrowRight } from "lucide-react"
  * Três caminhos, três públicos.
  *
  * A página falava com a escola do início ao fim. Mas hoje o produto atende
- * também o professor que paga sozinho e a família que quer aula ao vivo —
- * e nenhum dos dois encontrava para onde ir: o único botão do site era
- * "Contratar Consultoria".
+ * também o professor que paga sozinho e a família que cria perfis para as
+ * crianças — e nenhum dos dois encontrava para onde ir: o único botão do
+ * site era "Contratar Consultoria".
  *
  * Cada cartão leva ao lugar certo para aquele público, e não a um
- * formulário genérico: o professor cria a conta e usa na hora; a escola
- * pede a demonstração antes de decidir; a família fala sobre horários,
- * porque aula ao vivo depende de combinar agenda com uma pessoa.
+ * formulário genérico: o professor e a família criam a conta e usam na
+ * hora; a escola vê preço e funcionamento na página dela. Aulas online ao
+ * vivo já foram vendidas aqui e saíram: dependiam de agenda de uma pessoa.
  */
 const PUBLICOS = [
   {
@@ -34,12 +34,12 @@ const PUBLICOS = [
     descricao:
       "A plataforma para gerir turmas e acompanhar alunos — e, se a escola quiser, a nossa equipe implantando o laboratório maker junto.",
     itens: [
-      "Código de demonstração gratuito",
+      "Teste gratuito antes de contratar",
       "Preço por professores e alunos",
       "Consultoria e formação docente à parte",
     ],
-    cta: "Pedir demonstração",
-    href: "/contato?plano=escola",
+    cta: "Ver a página para escolas",
+    href: "/escolas",
   },
   {
     icon: Users,
@@ -47,10 +47,10 @@ const PUBLICOS = [
     fundo: "bg-amber-100",
     titulo: "Sou pai, mãe ou responsável",
     descricao:
-      "Aulas ao vivo de robótica e programação no contraturno, com professor de verdade e turmas pequenas.",
-    itens: ["4 aulas por mês, ao vivo", "Turmas de até 8 alunos", "Relatório de evolução"],
-    cta: "Ver aulas online",
-    href: "/planos#aulas",
+      "Crie a conta de responsável, cadastre um perfil para cada criança e deixe que ela aprenda no próprio ritmo.",
+    itens: ["Conta gratuita, sem cartão", "Um perfil por criança, na sua conta", "Progresso separado por perfil"],
+    cta: "Criar conta grátis",
+    href: "/login.html",
   },
 ]
 

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Izicode Edu — vitrine do sistema de design</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/*
+  Vitrine para avaliação da direção. Tudo aqui usa só tokens semânticos
+  de tokens.css — é também o modelo de como uma página estática deve
+  consumi-los. Os estilos-base espelham os componentes de
+  app/src/components/ui.
+*/
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-strong);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-normal);
+}
+h1, h2, h3 { font-family: var(--font-family-display); margin: 0; }
+h1 { font-size: var(--font-size-5xl); line-height: var(--line-tight); font-weight: var(--weight-display); letter-spacing: -0.02em; }
+h2 { font-size: var(--font-size-3xl); line-height: var(--line-tight); font-weight: var(--weight-display); letter-spacing: -0.01em; }
+h3 { font-size: var(--font-size-xl); line-height: var(--line-snug); font-weight: var(--weight-bold); }
+p { margin: 0; }
+a { color: var(--text-link); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.wrap { max-width: 72rem; margin: 0 auto; padding: 0 var(--space-6); }
+.muted { color: var(--text-muted); }
+.small { font-size: var(--font-size-sm); }
+.eyebrow { font-size: var(--font-size-xs); font-weight: var(--weight-bold); letter-spacing: 0.12em; text-transform: uppercase; color: var(--highlight-text); }
+
+header.top { border-bottom: 1px solid var(--border-subtle); background: var(--surface-raised); }
+header.top .wrap { display: flex; align-items: center; gap: var(--space-3); height: 4rem; }
+header.top img { height: 2.25rem; width: 2.25rem; }
+header.top strong { font-family: var(--font-family-display); font-size: var(--font-size-lg); }
+header.top span { margin-left: auto; }
+
+section { padding: var(--space-16) 0; border-bottom: 1px solid var(--border-subtle); }
+section > .wrap > h2 { margin-bottom: var(--space-2); }
+section > .wrap > .lead { color: var(--text-default); max-width: 44rem; margin-bottom: var(--space-8); }
+.grid { display: grid; gap: var(--space-6); }
+.cols-2 { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.cols-3 { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Abertura */
+.hero { background: var(--surface-raised); }
+.hero .wrap { display: grid; gap: var(--space-12); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: center; }
+.hero p.lead { font-size: var(--font-size-lg); color: var(--text-default); margin: var(--space-5) 0 var(--space-8); max-width: 34rem; }
+.hero h1 mark { background: none; color: inherit; box-shadow: inset 0 -0.35em 0 var(--highlight); }
+.roteiro { border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-page); padding: var(--space-6); }
+.roteiro ol { margin: var(--space-4) 0 0; padding: 0; list-style: none; counter-reset: passo; }
+.roteiro li { counter-increment: passo; display: grid; grid-template-columns: 2rem 1fr; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--border-subtle); }
+.roteiro li::before { content: counter(passo); font-family: var(--font-family-display); font-weight: var(--weight-display); font-size: var(--font-size-xl); color: var(--primary); line-height: 1.3; }
+.roteiro li b { display: block; }
+
+/* Paleta */
+.swatches { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+.sw { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); overflow: hidden; background: var(--surface-raised); }
+.sw i { display: block; height: 4.5rem; border-bottom: 1px solid var(--border-subtle); }
+.sw div { padding: var(--space-2) var(--space-3); font-size: var(--font-size-xs); }
+.sw b { display: block; font-size: var(--font-size-sm); }
+.sw code { font-family: var(--font-family-mono); color: var(--text-muted); }
+h3.sub { margin: var(--space-8) 0 var(--space-4); }
+
+/* Tipografia */
+.type-row { display: grid; grid-template-columns: 7rem 1fr; gap: var(--space-4); align-items: baseline; padding: var(--space-3) 0; border-top: 1px solid var(--border-subtle); }
+.type-row code { font-family: var(--font-family-mono); font-size: var(--font-size-xs); color: var(--text-muted); }
+.d { font-family: var(--font-family-display); font-weight: var(--weight-display); line-height: var(--line-tight); letter-spacing: -0.01em; }
+
+/* Botão */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-control); font: inherit; font-size: var(--font-size-sm); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; background: var(--primary); color: var(--primary-foreground); }
+.btn:hover { background: var(--primary-hover); }
+.btn.sm { height: var(--control-sm); padding: 0 var(--space-3); }
+.btn.lg { height: var(--control-lg); padding: 0 var(--space-6); font-size: var(--font-size-base); }
+.btn.highlight { background: var(--highlight); color: var(--highlight-foreground); }
+.btn.highlight:hover { background: var(--highlight-hover); }
+.btn.outline { background: var(--surface-raised); color: var(--text-strong); border-color: var(--border-strong); }
+.btn.outline:hover, .btn.ghost:hover { background: var(--surface-sunken); }
+.btn.secondary { background: var(--surface-sunken); color: var(--text-strong); }
+.btn.secondary:hover { background: var(--border-subtle); }
+.btn.ghost { background: transparent; color: var(--text-strong); }
+.btn.danger { background: var(--danger-soft); color: var(--danger); }
+.btn[disabled] { opacity: 0.5; pointer-events: none; }
+
+/* Campo */
+.field { display: flex; flex-direction: column; gap: 0.375rem; }
+.field label { font-size: var(--font-size-sm); font-weight: 600; }
+.field .req { color: var(--danger); }
+.control { width: 100%; height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface-raised); color: var(--text-strong); font: inherit; font-size: var(--font-size-sm); }
+.control::placeholder { color: var(--text-muted); }
+.control:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 0; border-color: var(--primary); }
+textarea.control { height: auto; min-height: 5rem; padding: var(--space-2) var(--space-3); line-height: var(--line-normal); }
+.control[aria-invalid="true"] { border-color: var(--danger); }
+.help { font-size: var(--font-size-sm); color: var(--text-muted); }
+.error { font-size: var(--font-size-sm); font-weight: 500; color: var(--danger); }
+
+/* Selo */
+.badge { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-tag); font-size: var(--font-size-xs); font-weight: 600; white-space: nowrap; background: var(--primary); color: var(--primary-foreground); }
+.badge.neutral { background: var(--surface-sunken); color: var(--text-strong); }
+.badge.outline { background: transparent; color: var(--text-strong); border-color: var(--border-strong); }
+.badge.info { background: var(--primary-soft); color: var(--primary-soft-foreground); }
+.badge.highlight { background: var(--highlight); color: var(--highlight-foreground); }
+.badge.success { background: var(--success-soft); color: var(--success); }
+.badge.warning { background: var(--warning-soft); color: var(--warning); }
+.badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+/* Cartão */
+.card { border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-raised); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+.card.sunken { border-color: transparent; background: var(--surface-sunken); }
+.card.floating { box-shadow: var(--shadow-raised); }
+.card .meta { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+/* Aviso */
+.note { border-left: 4px solid var(--primary); background: var(--primary-soft); color: var(--text-strong); padding: var(--space-3) var(--space-4); border-radius: 0 var(--radius-control) var(--radius-control) 0; font-size: var(--font-size-sm); }
+.note.success { border-color: var(--success); background: var(--success-soft); }
+.note.warning { border-color: var(--warning); background: var(--warning-soft); }
+.note.danger { border-color: var(--danger); background: var(--danger-soft); }
+
+/* Abas */
+.tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border-subtle); }
+.tabs button { height: var(--control-md); padding: 0 var(--space-3); margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: var(--font-size-sm); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.tabs button:hover { color: var(--text-strong); }
+.tabs button[aria-selected="true"] { border-color: var(--primary); color: var(--text-strong); font-weight: 600; }
+
+/* Tabela */
+.table-wrap { border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-raised); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); text-align: left; }
+th { height: var(--control-md); padding: 0 var(--space-4); background: var(--surface-sunken); font-size: var(--font-size-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); }
+
+/* Diálogo (estático, só a aparência) */
+.dialog { max-width: 28rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-raised); box-shadow: var(--shadow-raised); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.dialog .actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+/* Faixa inversa */
+.inverse { background: var(--surface-inverse); color: var(--text-on-inverse); border: 0; }
+.inverse .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6); }
+.inverse p { opacity: 0.85; max-width: 36rem; margin-top: var(--space-2); }
+
+.rule { display: grid; grid-template-columns: 1.5rem 1fr; gap: var(--space-2); font-size: var(--font-size-sm); }
+.rule b { color: var(--danger); }
+.rule.ok b { color: var(--success); }
+footer { padding: var(--space-8) 0; font-size: var(--font-size-sm); color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <img src="/favicon.svg" alt="">
+    <strong>Izicode Edu</strong>
+    <span class="badge outline">Vitrine do sistema de design · uso interno</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Direção proposta</p>
+      <h1 style="margin-top: var(--space-3)">Papel, bancada e <mark>mão na massa</mark></h1>
+      <p class="lead">Clara, calorosa e concreta: fundo de papel, tinta escura, o azul da marca para agir e um açafrão para chamar atenção. A hierarquia vem do tamanho e do peso do texto, não de caixas e sombras.</p>
+      <div class="row">
+        <a class="btn lg" href="#paleta">Ver a paleta</a>
+        <a class="btn lg outline" href="#componentes">Ver os componentes</a>
+      </div>
+    </div>
+    <div class="roteiro">
+      <div class="row"><span class="badge highlight">Roteiro de aula</span><span class="badge neutral">6º ano · 50 min</span></div>
+      <h3 style="margin-top: var(--space-3)">Semáforo com Arduino</h3>
+      <ol>
+        <li><div><b>Montar o circuito</b><span class="small muted">Três LEDs, três resistores de 220 Ω e a protoboard.</span></div></li>
+        <li><div><b>Programar a sequência</b><span class="small muted">Verde, amarelo, vermelho — com os tempos que a turma medir na rua.</span></div></li>
+        <li><div><b>Testar e discutir</b><span class="small muted">O que muda se o pedestre apertar um botão?</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="paleta">
+  <div class="wrap">
+    <h2>Paleta</h2>
+    <p class="lead">As páginas usam só os nomes semânticos abaixo. Os valores crus (<code>--izi-*</code>) existem apenas para alimentá-los.</p>
+
+    <h3 class="sub" style="margin-top:0">Superfícies e bordas</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--surface-page)"></i><div><b>Página</b><code>--surface-page</code><br>#FBF8F2</div></div>
+      <div class="sw"><i style="background:var(--surface-raised)"></i><div><b>Elevada</b><code>--surface-raised</code><br>#FFFFFF</div></div>
+      <div class="sw"><i style="background:var(--surface-sunken)"></i><div><b>Rebaixada</b><code>--surface-sunken</code><br>#F3EEE4</div></div>
+      <div class="sw"><i style="background:var(--surface-inverse)"></i><div><b>Inversa</b><code>--surface-inverse</code><br>#0A4268</div></div>
+      <div class="sw"><i style="background:var(--border-subtle)"></i><div><b>Borda sutil</b><code>--border-subtle</code><br>#E2DACB</div></div>
+      <div class="sw"><i style="background:var(--border-strong)"></i><div><b>Borda forte</b><code>--border-strong</code><br>#CDC3B1</div></div>
+      <div class="sw"><i style="background:var(--border-control)"></i><div><b>Borda de campo</b><code>--border-control</code><br>#8A8170</div></div>
+    </div>
+
+    <h3 class="sub">Texto</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--text-strong)"></i><div><b>Forte</b><code>--text-strong</code><br>#211D18</div></div>
+      <div class="sw"><i style="background:var(--text-default)"></i><div><b>Padrão</b><code>--text-default</code><br>#4F483E</div></div>
+      <div class="sw"><i style="background:var(--text-muted)"></i><div><b>Apoio</b><code>--text-muted</code><br>#6B6357</div></div>
+    </div>
+
+    <h3 class="sub">Primário e destaque</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--primary)"></i><div><b>Primário</b><code>--primary</code><br>#0B6BA8</div></div>
+      <div class="sw"><i style="background:var(--primary-hover)"></i><div><b>Primário (hover)</b><code>--primary-hover</code><br>#095786</div></div>
+      <div class="sw"><i style="background:var(--primary-soft)"></i><div><b>Primário suave</b><code>--primary-soft</code><br>#E1F0F8</div></div>
+      <div class="sw"><i style="background:var(--highlight)"></i><div><b>Destaque</b><code>--highlight</code><br>#F4A21C</div></div>
+      <div class="sw"><i style="background:var(--highlight-soft)"></i><div><b>Destaque suave</b><code>--highlight-soft</code><br>#FDF0D5</div></div>
+      <div class="sw"><i style="background:var(--highlight-text)"></i><div><b>Destaque em texto</b><code>--highlight-text</code><br>#9A4A06</div></div>
+    </div>
+
+    <h3 class="sub">Estados</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--success)"></i><div><b>Sucesso</b><code>--success</code><br>#1B7446</div></div>
+      <div class="sw"><i style="background:var(--success-soft)"></i><div><b>Sucesso suave</b><code>--success-soft</code><br>#E3F3E8</div></div>
+      <div class="sw"><i style="background:var(--warning)"></i><div><b>Alerta</b><code>--warning</code><br>#8A5300</div></div>
+      <div class="sw"><i style="background:var(--warning-soft)"></i><div><b>Alerta suave</b><code>--warning-soft</code><br>#FCEFC9</div></div>
+      <div class="sw"><i style="background:var(--danger)"></i><div><b>Erro</b><code>--danger</code><br>#B42318</div></div>
+      <div class="sw"><i style="background:var(--danger-soft)"></i><div><b>Erro suave</b><code>--danger-soft</code><br>#FCE8E4</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tipografia">
+  <div class="wrap">
+    <h2>Tipografia</h2>
+    <p class="lead">Títulos em Outfit (peso 800 ou 700), corpo em Space Grotesk. Dez tamanhos, sem valores intermediários.</p>
+    <div class="type-row"><code>6xl · 60</code><span class="d" style="font-size:var(--font-size-6xl)">A aula acontece aqui</span></div>
+    <div class="type-row"><code>5xl · 48</code><span class="d" style="font-size:var(--font-size-5xl)">A aula acontece aqui</span></div>
+    <div class="type-row"><code>4xl · 36</code><span class="d" style="font-size:var(--font-size-4xl)">Robótica que cabe no planejamento</span></div>
+    <div class="type-row"><code>3xl · 30</code><span class="d" style="font-size:var(--font-size-3xl)">Robótica que cabe no planejamento</span></div>
+    <div class="type-row"><code>2xl · 24</code><span class="d" style="font-size:var(--font-size-2xl);font-weight:700">Materiais da semana</span></div>
+    <div class="type-row"><code>xl · 20</code><span class="d" style="font-size:var(--font-size-xl);font-weight:700;line-height:var(--line-snug)">Semáforo com Arduino</span></div>
+    <div class="type-row"><code>lg · 18</code><span style="font-size:var(--font-size-lg);color:var(--text-default)">Lide: planeje a aula, separe o material e leve a turma para a bancada.</span></div>
+    <div class="type-row"><code>base · 16</code><span>Corpo: cada roteiro traz objetivo, materiais, passo a passo e a habilidade da BNCC que ele trabalha.</span></div>
+    <div class="type-row"><code>sm · 14</code><span style="font-size:var(--font-size-sm);color:var(--text-muted)">Apoio: rótulos de campo, células de tabela, textos de ajuda.</span></div>
+    <div class="type-row"><code>xs · 12</code><span style="font-size:var(--font-size-xs);color:var(--text-muted)">Legenda: selos e sobretítulos. Nada menor do que isto.</span></div>
+  </div>
+</section>
+
+<section id="componentes">
+  <div class="wrap">
+    <h2>Estilos-base</h2>
+    <p class="lead">Os mesmos estilos dos componentes React em <code>app/src/components/ui</code>.</p>
+
+    <div class="grid cols-2">
+      <div class="stack">
+        <h3>Botões</h3>
+        <div class="row">
+          <button class="btn sm">Pequeno · 36</button>
+          <button class="btn">Padrão · 40</button>
+          <button class="btn lg">CTA · 48</button>
+        </div>
+        <div class="row">
+          <button class="btn">Primário</button>
+          <button class="btn highlight">Destaque</button>
+          <button class="btn outline">Contorno</button>
+          <button class="btn secondary">Secundário</button>
+          <button class="btn ghost">Discreto</button>
+          <button class="btn danger">Excluir</button>
+          <button class="btn" disabled>Desativado</button>
+        </div>
+
+        <h3 style="margin-top: var(--space-4)">Selos</h3>
+        <div class="row">
+          <span class="badge">Padrão</span>
+          <span class="badge neutral">Neutro</span>
+          <span class="badge outline">Contorno</span>
+          <span class="badge info">Informação</span>
+          <span class="badge highlight">Novo</span>
+          <span class="badge success">Concluído</span>
+          <span class="badge warning">Pendente</span>
+          <span class="badge danger">Vencido</span>
+        </div>
+
+        <h3 style="margin-top: var(--space-4)">Avisos</h3>
+        <p class="note">O plano gratuito inclui 3 planos de aula por mês.</p>
+        <p class="note success">Turma criada. Os alunos já podem entrar com o código.</p>
+        <p class="note warning">Faltam 2 dias para o fim do período de teste.</p>
+        <p class="note danger">Não foi possível salvar. Verifique a conexão e tente de novo.</p>
+      </div>
+
+      <form class="stack" onsubmit="return false">
+        <h3>Formulário</h3>
+        <div class="field">
+          <label for="d-nome">Nome da turma <span class="req" aria-hidden="true">*</span></label>
+          <input class="control" id="d-nome" required placeholder="Ex.: 6º B — Robótica" aria-describedby="d-nome-ajuda">
+          <p class="help" id="d-nome-ajuda">É assim que a turma aparece para os alunos.</p>
+        </div>
+        <div class="field">
+          <label for="d-ano">Ano escolar</label>
+          <select class="control" id="d-ano"><option>6º ano</option><option>7º ano</option><option>8º ano</option></select>
+        </div>
+        <div class="field">
+          <label for="d-email">E-mail do responsável</label>
+          <input class="control" id="d-email" type="email" value="maria@escola" aria-invalid="true" aria-describedby="d-email-erro">
+          <p class="error" id="d-email-erro">Confira o e-mail: falta o final do endereço (por exemplo, .com.br).</p>
+        </div>
+        <div class="field">
+          <label for="d-obs">Observações</label>
+          <textarea class="control" id="d-obs" rows="3" placeholder="Algo que o professor precisa saber?"></textarea>
+        </div>
+        <div class="row"><button class="btn">Salvar turma</button><button class="btn ghost" type="button">Cancelar</button></div>
+      </form>
+    </div>
+
+    <h3 class="sub">Cartões</h3>
+    <div class="grid cols-3">
+      <article class="card">
+        <div class="meta"><span class="badge info">Arduino</span><span class="badge neutral">50 min</span></div>
+        <h3>Cartão padrão</h3>
+        <p class="small muted">Branco com borda, sem sombra. É o contêiner normal de conteúdo.</p>
+        <div><a class="btn sm outline" href="#componentes">Abrir roteiro</a></div>
+      </article>
+      <article class="card sunken">
+        <div class="meta"><span class="badge outline">Apoio</span></div>
+        <h3>Cartão rebaixado</h3>
+        <p class="small muted">Sem borda, em tom de papel mais escuro. Para blocos secundários e resumos.</p>
+      </article>
+      <article class="card floating">
+        <div class="meta"><span class="badge highlight">Flutuante</span></div>
+        <h3>A única sombra</h3>
+        <p class="small muted">Reservada ao que está acima da página: diálogo, menu, aviso temporário.</p>
+      </article>
+    </div>
+
+    <h3 class="sub">Abas e tabela</h3>
+    <div class="tabs" role="tablist" aria-label="Exemplo de abas">
+      <button role="tab" aria-selected="true">Turmas</button>
+      <button role="tab" aria-selected="false" tabindex="-1">Alunos</button>
+      <button role="tab" aria-selected="false" tabindex="-1">Roteiros aplicados</button>
+    </div>
+    <div class="table-wrap" style="margin-top: var(--space-4)" tabindex="0" role="region" aria-label="Turmas de exemplo">
+      <table>
+        <thead><tr><th scope="col">Turma</th><th scope="col">Alunos</th><th scope="col">Último roteiro</th><th scope="col">Situação</th></tr></thead>
+        <tbody>
+          <tr><td><b>6º B — Robótica</b></td><td>24</td><td>Semáforo com Arduino</td><td><span class="badge success">Em dia</span></td></tr>
+          <tr><td><b>7º A — Maker</b></td><td>28</td><td>Carrinho seguidor de linha</td><td><span class="badge warning">Entrega pendente</span></td></tr>
+          <tr><td><b>8º C — Programação</b></td><td>19</td><td>Jogo no Scratch</td><td><span class="badge neutral">Não iniciada</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Diálogo</h3>
+    <div class="dialog" role="group" aria-label="Exemplo de diálogo">
+      <div>
+        <h3>Excluir a turma 6º B?</h3>
+        <p class="small muted" style="margin-top: var(--space-2)">Os 24 alunos perdem o acesso aos roteiros desta turma. Esta ação não pode ser desfeita.</p>
+      </div>
+      <div class="actions"><button class="btn outline">Cancelar</button><button class="btn danger">Excluir turma</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="inverse">
+  <div class="wrap">
+    <div>
+      <h2>Faixa inversa</h2>
+      <p>O marinho do logotipo, para rodapé e chamada final. O botão de destaque aparece aqui, uma vez por tela.</p>
+    </div>
+    <a class="btn lg highlight" href="#paleta">Começar grátis</a>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Regras</h2>
+    <p class="lead">O que mantém o sistema coeso.</p>
+    <div class="grid cols-2">
+      <div class="stack">
+        <p class="rule ok"><b>✓</b><span>Hierarquia por tamanho e peso de texto.</span></p>
+        <p class="rule ok"><b>✓</b><span>Três raios: 4 (selo), 8 (botão e campo), 12 (cartão).</span></p>
+        <p class="rule ok"><b>✓</b><span>Um destaque quente por tela, com texto escuro em cima.</span></p>
+        <p class="rule ok"><b>✓</b><span>Estado sempre escrito, nunca só pela cor.</span></p>
+      </div>
+      <div class="stack">
+        <p class="rule"><b>✕</b><span>Gradientes decorativos, vidro fosco, sombras coloridas.</span></p>
+        <p class="rule"><b>✕</b><span>Cores cruas do Tailwind (<code>amber-500</code>, <code>sky-100</code>…).</span></p>
+        <p class="rule"><b>✕</b><span>Tamanhos de texto arbitrários (<code>text-[0.65rem]</code>).</span></p>
+        <p class="rule"><b>✕</b><span>Emojis no lugar de ícones.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Fonte dos valores: <code>/css/tokens.css</code>. Documentação: <code>docs/DESIGN-SYSTEM.md</code>.</div></footer>
+
+</body>
+</html>

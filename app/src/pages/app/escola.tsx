@@ -125,7 +125,7 @@ export function EscolaPage() {
           <p className="text-sm text-amber-900/80">
             Nesse modo você navega por todas as ferramentas, mas a criação e edição de turmas fica
             bloqueada. Ao contratar o pacote Escola (cobrado por professores + alunos), o
-            gerenciamento de turmas é liberado automaticamente.
+            gerenciamento de turmas é liberado depois que a instituição é validada.
           </p>
           <Button className="mt-4" asChild>
             <a href="/contato">Contratar plano Escola</a>

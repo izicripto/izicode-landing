@@ -7,7 +7,11 @@
  *
  * O raciocínio por trás de cada número está em docs/MODELO-NEGOCIO.md —
  * mexer no preço sem reler os custos ali é o caminho mais curto para
- * vender no prejuízo (o kit do plano anual, em especial).
+ * vender no prejuízo.
+ *
+ * Regra do catálogo: só entra aqui o que a plataforma entrega sozinha,
+ * sem ninguém da equipe no meio. Kit físico, aula ao vivo e formação
+ * presencial não são plano — o que envolve pessoa é consultoria (/contato).
  */
 
 export interface PlanoFeature {
@@ -84,32 +88,19 @@ export const PLANOS_PROFESSOR: Plano[] = [
   },
   {
     id: "pro_anual",
-    nome: "PRO Anual + Kit",
-    publico: "Para quem vai colocar a mão na massa",
+    nome: "PRO Anual",
+    publico: "Para quem vai usar o ano letivo inteiro",
     precoCentavos: 39700,
     periodo: "ano",
-    resumo: "Dois meses grátis e um kit Arduino na sua casa.",
+    resumo: "O mesmo Professor PRO, com 2 meses grátis em relação ao mensal.",
     features: [
       { texto: "Tudo do Professor PRO" },
-      { texto: "Kit Arduino Básico enviado para você", destaque: true },
       { texto: "Equivale a 10 meses — 2 meses grátis", destaque: true },
-      { texto: "Trilha Arduino do Zero com o kit em mãos" },
-      { texto: "Frete incluso para todo o Brasil" },
+      { texto: "Um único Pix para o ano inteiro" },
     ],
     cta: "Assinar o anual com Pix",
     ctaHref: "/app/assinatura?plano=pro_anual",
-    nota: "O kit é enviado após a confirmação do pagamento.",
   },
-]
-
-/** Itens do kit incluído no plano anual. */
-export const KIT_ARDUINO = [
-  "Placa compatível com Arduino Uno + cabo USB",
-  "Protoboard de 400 pontos e kit de jumpers",
-  "LEDs, resistores, botões e buzzer",
-  "Sensor de temperatura, LDR e potenciômetro",
-  "Servo motor e sensor ultrassônico",
-  "Guia de montagem dos 5 projetos da trilha",
 ]
 
 /* ------------------------------------------------------------------ */
@@ -128,8 +119,16 @@ export const PLANO_ESCOLA = {
     "Painel de acompanhamento por turma",
     "Estúdio IA liberado para toda a equipe docente",
     "Academia do Professor completa para os docentes",
-    "Formação de implantação com a equipe Izicode",
+    "Biblioteca de roteiros, área do aluno e Arena de Quiz para as turmas",
   ],
+  /**
+   * O pacote é só a plataforma. Formação docente e implantação presenciais
+   * existem, mas dependem de gente — então são consultoria, vendida à
+   * parte, e não entram na lista acima nem no preço.
+   */
+  consultoria:
+    "Formação docente e implantação presenciais não fazem parte do pacote: são oferecidas à parte, como consultoria.",
+  consultoriaHref: "/contato",
 }
 
 /** Simulação de mensalidade da escola por número de assentos. */
@@ -142,51 +141,6 @@ export function calcularEscola(professores: number, alunos: number): number {
     extraAlunos * PLANO_ESCOLA.alunoExtraCentavos
   )
 }
-
-/* ------------------------------------------------------------------ */
-/* Aulas online — vendido para famílias                                */
-/* ------------------------------------------------------------------ */
-
-export const PLANOS_AULAS: Plano[] = [
-  {
-    id: "aulas_turma",
-    nome: "Turma Online",
-    publico: "Crianças e adolescentes de 8 a 17 anos",
-    precoCentavos: 14900,
-    periodo: "mes",
-    resumo: "Uma aula ao vivo por semana, em turma pequena.",
-    popular: true,
-    features: [
-      { texto: "4 aulas ao vivo por mês (60 min)", destaque: true },
-      { texto: "Turmas de no máximo 8 alunos", destaque: true },
-      { texto: "Professor da Izicode conduzindo" },
-      { texto: "Acesso à plataforma incluso para o aluno" },
-      { texto: "Relatório de evolução para os responsáveis" },
-      { texto: "Aulas gravadas para rever depois" },
-    ],
-    cta: "Contratar com Pix",
-    ctaHref: "/app/assinatura?plano=aulas_turma",
-    nota: "Depois do pagamento combinamos com você o dia e o horário da turma.",
-  },
-  {
-    id: "aulas_individual",
-    nome: "Aula Individual",
-    publico: "Para quem quer ritmo próprio",
-    precoCentavos: 39900,
-    periodo: "mes",
-    resumo: "Atenção exclusiva e trilha sob medida.",
-    features: [
-      { texto: "4 aulas individuais por mês (50 min)", destaque: true },
-      { texto: "Plano de evolução personalizado", destaque: true },
-      { texto: "Horário combinado com a família" },
-      { texto: "Acesso à plataforma incluso" },
-      { texto: "Acompanhamento direto com o professor" },
-    ],
-    cta: "Contratar com Pix",
-    ctaHref: "/app/assinatura?plano=aulas_individual",
-    nota: "Depois do pagamento entramos em contato para combinar os horários.",
-  },
-]
 
 /* ------------------------------------------------------------------ */
 /* Comparativo Gratuito x PRO                                          */
@@ -209,7 +163,6 @@ export const COMPARATIVO: { recurso: string; free: string; pro: string }[] = [
   { recurso: "Biblioteca de roteiros", free: "37 roteiros", pro: "37 roteiros" },
   { recurso: "Área do aluno e Arena de Quiz", free: "Completa", pro: "Completa" },
   { recurso: "Exportar roteiros para impressão", free: "—", pro: "Sim" },
-  { recurso: "Kit Arduino Básico", free: "—", pro: "No plano anual" },
 ]
 
 /* ------------------------------------------------------------------ */
@@ -226,13 +179,12 @@ export const FAQ_PLANOS: { pergunta: string; resposta: string }[] = [
   {
     pergunta: "Posso cancelar quando quiser?",
     resposta:
-      "Pode. A assinatura mensal é cancelada a qualquer momento e vale até o fim do período já " +
-      "pago. No plano anual com kit, o cancelamento antes de 12 meses desconta o valor do kit já enviado.",
+      "Pode. A assinatura é cancelada a qualquer momento e vale até o fim do período já pago.",
   },
   {
     pergunta: "Como funciona o pagamento?",
     resposta:
-      "O pagamento é processado pela AbacatePay, com Pix e cartão de crédito. A liberação do " +
+      "O pagamento é por Pix, processado pela AbacatePay. A liberação do " +
       "plano é automática assim que o pagamento é confirmado — você não precisa avisar ninguém.",
   },
   {
@@ -256,30 +208,27 @@ export const FAQ_PLANOS: { pergunta: string; resposta: string }[] = [
       "fica liberado na contratação.",
   },
   {
-    pergunta: "As aulas online substituem a escola?",
-    resposta:
-      "Não. São aulas complementares, no contraturno, para famílias que querem robótica e " +
-      "programação para os filhos sem depender da escola oferecer.",
-  },
-  {
     pergunta: "Preciso comprar o kit para acompanhar as trilhas?",
     resposta:
-      "Não para começar: os primeiros módulos usam simulador. O kit vem incluído no plano anual " +
-      "e pode ser comprado à parte por quem está no mensal.",
+      "Não para começar: os primeiros módulos usam simulador. Para montar os projetos na bancada " +
+      "você precisa de placa e componentes, comprados por conta própria — nenhum plano inclui " +
+      "material físico.",
   },
 ]
 
 /**
- * Nome comercial de cada coisa que pode originar um lead — inclusive o que
- * não é plano, como o kit avulso. Sem isso o painel de suporte mostra o id
- * cru e quem atende precisa adivinhar de onde a pessoa veio.
+ * Nome comercial de cada coisa que pode originar um lead ou uma cobrança.
+ * Sem isso o painel de suporte mostra o id cru e quem atende precisa
+ * adivinhar de onde a pessoa veio.
+ *
+ * As aulas online saíram da venda, mas os ids continuam aqui só como
+ * rótulo: leads, cupons e cobranças antigas ainda os carregam.
  */
 export const NOMES_PLANO: Record<string, string> = {
-  ...Object.fromEntries([...PLANOS_PROFESSOR, ...PLANOS_AULAS].map((p) => [p.id, p.nome])),
+  ...Object.fromEntries(PLANOS_PROFESSOR.map((p) => [p.id, p.nome])),
   escola: "Pacote Escola",
-  kit_arduino: "Kit Missão Maker (avulso)",
+  // O kit avulso também saiu da venda; o rótulo fica para os leads antigos.
+  kit_arduino: "Kit Missão Maker (fora de venda)",
+  aulas_turma: "Turma Online (fora de venda)",
+  aulas_individual: "Aula Individual (fora de venda)",
 }
-
-export const AULAS_NOTA =
-  "As aulas usam materiais que a família já tem em casa ou o Kit Arduino Básico, " +
-  "que pode ser adquirido à parte."

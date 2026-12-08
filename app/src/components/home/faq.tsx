@@ -14,17 +14,17 @@ const FAQS = [
   {
     question: "Preciso de um laboratório caro para começar?",
     answer:
-      'Não! A plataforma em si é 100% gratuita, e nossa metodologia é flexível. Começamos com "Robótica Desplugada" e materiais acessíveis (sucata, papelão) e evoluímos para kits eletrônicos conforme o orçamento da escola ou da família permite.',
+      'Não! A plataforma tem um plano gratuito que não expira — os planos pagos ampliam o uso da IA e liberam todas as trilhas — e nossa metodologia é flexível. Começamos com "Robótica Desplugada" e materiais acessíveis (sucata, papelão) e evoluímos para kits eletrônicos conforme o orçamento da escola ou da família permite.',
   },
   {
     question: "Vocês oferecem suporte aos professores?",
     answer:
-      "Totalmente. O grande diferencial da Izicode é a Formação Docente continuada, contratada à parte da plataforma gratuita. Não é só entregar o kit — é ensinar o professor a virar um mentor maker confiante.",
+      "Totalmente. O grande diferencial da Izicode é a Formação Docente continuada, contratada à parte da plataforma, como consultoria. Não é só entregar o kit — é ensinar o professor a virar um mentor maker confiante.",
   },
   {
     question: "A robótica atrapalha as aulas tradicionais?",
     answer:
-      "Pelo contrário! Ela potencializa. Alunos que aprendem lógica e programação melhoram significativamente o desempenho em Matemática e Ciências.",
+      "Não precisa atrapalhar. Os roteiros são alinhados à BNCC e pensados para entrar nas disciplinas que a escola já tem, como apoio ao conteúdo — não como uma matéria a mais.",
   },
 ]
 

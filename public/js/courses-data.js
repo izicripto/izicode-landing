@@ -34,7 +34,7 @@ Para efeito de sala de aula, pense assim: é a ferramenta mais direta que existe
 ## Por que vale o investimento de tempo
 
 - **Ele torna o pensamento computacional tangível.** Um "if" deixa de ser uma linha de código e vira "se apertar o botão, o LED acende".
-- **Erra barato.** Uma placa Arduino Uno original custa menos que um livro didático, e uma placa queimada raramente é fatal — na grande maioria dos erros de circuito, o pior cenário é o componente parar de funcionar.
+- **Erra barato.** Uma placa Arduino Uno compatível custa menos que um livro didático, e uma placa queimada raramente é fatal — na grande maioria dos erros de circuito, o pior cenário é o componente parar de funcionar.
 - **Conecta com o currículo real.** Praticamente todo projeto de robótica do Ensino Fundamental II — semáforo, alarme, estufa automatizada, contador de pessoas — usa os mesmos 4 ou 5 conceitos que você vai ver nesta trilha.
 
 ## O que você vai precisar
@@ -161,7 +161,7 @@ Note o uso de \`const int LED_PIN = 8\` no topo, em vez de escrever o número \`
 
 ## Entrada digital: lendo um botão
 
-Um botão de 4 pinos ligado à protoboard, com um pino no pino digital 2 e o outro no GND, mais um **resistor de pull-down** (10kΩ) entre o pino 2 e o GND — isso evita que a entrada "flutue" entre HIGH e LOW quando o botão não está pressionado.
+Um botão de 4 pinos ligado à protoboard, com um lado no 5V e o outro no pino digital 2, mais um **resistor de pull-down** (10kΩ) entre o pino 2 e o GND — o resistor mantém a entrada em LOW com o botão solto, e apertar o botão leva o pino a HIGH. Isso evita que a entrada "flutue" entre HIGH e LOW quando o botão não está pressionado.
 
 \`\`\`cpp
 const int BUTTON_PIN = 2;
@@ -897,10 +897,14 @@ Esta é a funcionalidade que o Arduino básico não tem de fábrica: duas placas
 
 **Placa transmissora:**
 \`\`\`
+ao iniciar
+    rádio definir grupo 1
+
 ao pressionar botão [A]
     rádio enviar número (temperatura (°C))
 \`\`\`
 \`\`\`javascript
+radio.setGroup(1)
 input.onButtonPressed(Button.A, function () {
     radio.sendNumber(input.temperature())
 })
@@ -921,7 +925,7 @@ radio.onReceivedNumber(function (receivedNumber) {
 })
 \`\`\`
 
-O **grupo de rádio** (\`rádio definir grupo\`) funciona como um "canal" — só placas no mesmo número de grupo se ouvem, o que evita que a placa de uma dupla interfira na de outra na mesma sala. Defina um grupo diferente por dupla/grupo de alunos antes de começar o exercício.
+O **grupo de rádio** (\`rádio definir grupo\`) funciona como um "canal" — só placas no mesmo número de grupo se ouvem, o que evita que a placa de uma dupla interfira na de outra na mesma sala. Por isso as **duas** placas definem o mesmo grupo ao iniciar: se só uma definir, elas ficam em grupos diferentes e a mensagem não chega. Defina um grupo diferente por dupla/grupo de alunos antes de começar o exercício.
 
 ## Atividade para aplicar em aula
 

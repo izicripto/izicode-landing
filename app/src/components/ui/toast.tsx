@@ -44,10 +44,10 @@ export function useToast(): ToastAPI {
 }
 
 const ESTILOS: Record<Tom, { icone: typeof CheckCircle2; classe: string; cor: string }> = {
-  sucesso: { icone: CheckCircle2, classe: "border-emerald-200 bg-emerald-50", cor: "text-emerald-600" },
-  erro: { icone: AlertCircle, classe: "border-destructive/30 bg-destructive/5", cor: "text-destructive" },
-  aviso: { icone: AlertTriangle, classe: "border-amber-200 bg-amber-50", cor: "text-amber-600" },
-  info: { icone: Info, classe: "border-sky-200 bg-sky-50", cor: "text-sky-600" },
+  sucesso: { icone: CheckCircle2, classe: "border-success/30 bg-success-soft", cor: "text-success" },
+  erro: { icone: AlertCircle, classe: "border-destructive/30 bg-destructive-soft", cor: "text-destructive" },
+  aviso: { icone: AlertTriangle, classe: "border-warning/30 bg-warning-soft", cor: "text-warning" },
+  info: { icone: Info, classe: "border-primary/30 bg-primary-soft", cor: "text-primary" },
 }
 
 function Item({ aviso, aoFechar }: { aviso: Aviso; aoFechar: () => void }) {
@@ -71,7 +71,7 @@ function Item({ aviso, aoFechar }: { aviso: Aviso; aoFechar: () => void }) {
     <div
       role="status"
       aria-live={aviso.tom === "erro" ? "assertive" : "polite"}
-      className={`pointer-events-auto flex w-full items-start gap-3 rounded-2xl border p-4 shadow-lg backdrop-blur transition-all duration-200 ${classe} ${
+      className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border p-4 shadow-lg transition-all duration-200 ${classe} ${
         saindo ? "translate-x-2 opacity-0" : "translate-x-0 opacity-100"
       }`}
     >

@@ -32,9 +32,13 @@ const NAV_LINKS = [
   { href: "/#eventos", label: "Eventos", soOndeCabe: true },
   { href: "/#sobre", label: "Sobre" },
   { href: "/#metodologia", label: "Metodologia" },
-  { href: "/#ferramentas", label: "Ferramentas" },
+  // Mesma regra de "Eventos": com "Escolas" no menu, este passa a ser o
+  // item que só aparece a partir de 1280px. A seção continua na home e no
+  // menu do celular.
+  { href: "/#ferramentas", label: "Ferramentas", soOndeCabe: true },
   { href: "/guias/", label: "Guias" },
   { href: "/portal.html", label: "Portal" },
+  { href: "/escolas", label: "Escolas" },
   { href: "/planos", label: "Planos" },
   { href: "/#faq", label: "FAQ" },
 ]
@@ -73,7 +77,7 @@ export function SiteHeader() {
 
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden">
+            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Abrir menu">
               <Menu className="size-6" />
             </Button>
           </SheetTrigger>

@@ -1,20 +1,15 @@
 type Tool = { name: string; logo: string; url: string; internal?: boolean }
 
+// Só entra aqui ferramenta que tem trilha na Academia do Professor: mostrar
+// na home um logotipo sem conteúdo por trás é prometer o que não existe.
 const TOOLS: Tool[] = [
   { name: "Scratch", logo: "/scratch.png", url: "https://scratch.mit.edu" },
   { name: "Arduino", logo: "/arduino.png", url: "https://www.arduino.cc" },
   { name: "Micro:bit", logo: "/microbit.png", url: "https://makecode.microbit.org/" },
   { name: "Code.org", logo: "/code.png", url: "https://code.org" },
   { name: "Tinkercad", logo: "/tinkercad.jpg", url: "https://www.tinkercad.com" },
-  { name: "Open Roberta", logo: "/openroberta.png", url: "https://lab.open-roberta.org/" },
-  { name: "LEGO SPIKE", logo: "/spikelego.jpg", url: "https://education.lego.com/en-us/products/lego-education-spike-prime-set/45678/" },
-  { name: "LEGO WeDo 2.0", logo: "/lego-wedo2.png", url: "https://education.lego.com/" },
-  { name: "Raspberry Pi", logo: "/raspberry-pi.png", url: "https://www.raspberrypi.org" },
-  { name: "Bambu Lab", logo: "/bambulab.png", url: "https://bambulab.com" },
   { name: "MakeyMakey", logo: "/makeymakey.png", url: "https://makeymakey.com" },
-  { name: "App Inventor", logo: "/appinventor.png", url: "https://appinventor.mit.edu" },
   { name: "Python", logo: "/python-logo.jpg", url: "https://www.python.org" },
-  { name: "RPG Maker", logo: "/rpgmaker.jpeg", url: "https://izicodeedurpg.vercel.app/", internal: true },
 ]
 
 export function Tools() {
