@@ -40,8 +40,14 @@ service cloud.firestore {
     // Ancorar aqui também evita o pior cenário de painel administrativo:
     // alguém alterar o próprio documento e se promover. E garante que o
     // dono nunca se tranque para fora por um doc mal gravado.
+    //
+    // email_verified é obrigatório: sem ele, um provedor que aceite e-mail
+    // não confirmado (ex.: e-mail e senha) deixaria alguém criar uma conta
+    // com o endereço do dono e herdar o painel inteiro.
     function isPlatformOwner() {
-      return isAuthenticated() && request.auth.token.email == 'izicripto@gmail.com';
+      return isAuthenticated()
+        && request.auth.token.get('email', '') == 'izicripto@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
     }
 
     function isAdmin() {
@@ -88,6 +94,17 @@ service cloud.firestore {
       return studentUid is string && studentUid.matches('student_[^_]+_.+') ? studentUid.split('_')[1] : '';
     }
     
+    // Aluno que entrou pelo código da turma: token custom emitido por
+    // studentLogin com role 'student' e classId, e uid "student_{classId}_{id}".
+    // A turma da claim tem de ser a mesma do uid.
+    function alunoComToken() {
+      return isAuthenticated()
+        && request.auth.token.get('role', '') == 'student'
+        && request.auth.token.get('classId', '') is string
+        && request.auth.token.get('classId', '') != ''
+        && turmaDoAluno(request.auth.uid) == request.auth.token.get('classId', '');
+    }
+
     // Users collection
     match /users/{userId} {
       // Cross-user reads are scoped to the same school so classmates/
@@ -124,29 +141,6 @@ service cloud.firestore {
                  ['student', 'parent', 'teacher', 'freelance_teacher', 'school_admin'];
       }
 
-      function isSafeSelfSubscription() {
-        return !('subscription' in request.resource.data) ||
-               !('plan' in request.resource.data.subscription) ||
-               request.resource.data.subscription.plan == 'free';
-      }
-
-      // Plano gratuito do professor autônomo: até 3 planos de aula/roteiros
-      // de IA salvos (contador vitalício simples). Virar 'pro' (feito por
-      // admin/Cloud Function, nunca pelo próprio usuário) libera uso ilimitado.
-      // O contador só pode subir de 1 em 1 e nunca é gravável para baixo pelo
-      // próprio usuário, evitando reset manual do limite.
-      function currentUsage() {
-        return ('subscription' in resource.data && 'projectsCreated' in resource.data.subscription)
-          ? resource.data.subscription.projectsCreated : 0;
-      }
-
-      function isSafeUsageIncrement() {
-        let before = currentUsage();
-        let after = ('subscription' in request.resource.data && 'projectsCreated' in request.resource.data.subscription)
-          ? request.resource.data.subscription.projectsCreated : before;
-        return after == before || after == before + 1;
-      }
-
       // Vincular-se a uma escola exige o código dela (índice codigosEscola), do tipo
       // certo para o papel: código de aluno para aluno, de professor para professor.
       // Antes qualquer conta gravava o schoolId de qualquer escola e passava a ler os
@@ -166,28 +160,79 @@ service cloud.firestore {
         );
       }
 
-      allow create: if isAuthenticated() && request.auth.uid == userId &&
-                       isSafeSelfRole() && isSafeSelfSubscription() && vinculoDeEscolaValido();
+      // Assinatura no cadastro: ausente, ou plano 'free' com os campos que o
+      // cadastro antigo grava. Plano pago, vencimento e afins só pelo servidor.
+      function assinaturaInicialSegura() {
+        let d = request.resource.data;
+        return !('subscription' in d) || (
+          d.subscription is map
+          && d.subscription.keys().hasOnly(['plan', 'status', 'startDate', 'endDate'])
+          && d.subscription.get('plan', 'free') == 'free'
+        );
+      }
+
+      // Documento novo: nasce sem nada que valha dinheiro ou ranking. Campos
+      // contados pelo servidor (aiUsageCount) não podem vir do navegador, e
+      // xp/keys/badges só podem nascer zerados (o cadastro antigo grava 0/10/[]).
+      function cadastroInicialSeguro() {
+        let d = request.resource.data;
+        return isSafeSelfRole()
+          && assinaturaInicialSegura()
+          && !('aiUsageCount' in d)
+          && !('plan' in d)
+          && !('paidUntil' in d)
+          && !('userBadges' in d)
+          && d.get('xp', 0) == 0
+          && (!('keys' in d) || (d.get('keys', 0) is int && d.get('keys', 0) >= 0 && d.get('keys', 0) <= 10))
+          && (!('badges' in d) || (d.badges is list && d.badges.size() == 0))
+          && (!('email' in d) || d.email == null || d.email == request.auth.token.get('email', null))
+          && vinculoDeEscolaValido();
+      }
+
+      // Campos que a própria pessoa pode mudar depois que o documento existe.
+      //
+      // Lista de PERMISSÃO (affectedKeys().hasOnly): todo campo fora dela é
+      // negado — aiUsageCount (contador da IA grátis), subscription.* (plano
+      // pago), plan, xp, keys, badges/userBadges e qualquer campo novo que
+      // venha a ser criado. Quem muda esses é o servidor (Admin SDK) ou um admin.
+      function camposDoProprioUsuario() {
+        return ['displayName', 'name', 'photoURL', 'photo', 'bio', 'phone',
+                'institution', 'adminRole', 'specialty', 'location', 'subject', 'age',
+                'isInstitutional', 'lastLogin', 'updatedAt',
+                // onboarding e vínculo por código, com as condições abaixo
+                'uid', 'email', 'createdAt', 'role', 'status', 'onboardingCompleted',
+                'schoolId', 'codigoEscola'];
+      }
+
+      // O onboarding ainda não terminou (documento antigo sem a marca, ou
+      // marcado como false). Papel e status só mudam nessa janela.
+      function emOnboarding() {
+        return resource.data.get('onboardingCompleted', false) != true;
+      }
+
+      function alteracaoPropriaSegura() {
+        let mudou = request.resource.data.diff(resource.data).affectedKeys();
+        let d = request.resource.data;
+        return mudou.hasOnly(camposDoProprioUsuario())
+          && (!('uid' in mudou) || d.uid == userId)
+          && (!('email' in mudou) || d.email == null || d.email == request.auth.token.get('email', null))
+          && (!('createdAt' in mudou) || d.createdAt == request.time)
+          && (!('role' in mudou) || (emOnboarding() && isSafeSelfRole()))
+          && (!('status' in mudou) || emOnboarding())
+          && (!('onboardingCompleted' in mudou) || d.onboardingCompleted == true)
+          && (!('schoolId' in mudou) || vinculoDeEscolaValido());
+      }
+
+      allow create: if isAuthenticated() && request.auth.uid == userId && cadastroInicialSeguro();
 
       // Duas portas distintas, de propósito:
       //
       // 1. O admin edita qualquer usuário — é o que permite promover a
-      //    PRO, mudar papel e vincular escola pelo painel de gestão. Antes
-      //    a condição exigia `request.auth.uid == userId` para todo mundo,
-      //    então nem o admin conseguia alterar a conta de outra pessoa.
-      // 2. O usuário comum edita só o próprio documento, e ainda assim
-      //    sem conseguir se promover a admin/professor-pro nem se dar um
-      //    plano pago (essas mudanças passam por admin ou Cloud Function).
+      //    PRO, mudar papel e vincular escola pelo painel de gestão.
+      // 2. O usuário comum edita só o próprio documento e só os campos da
+      //    lista acima (perfil, onboarding e vínculo por código).
       allow update: if isAdmin() ||
-                       (
-                         isAuthenticated() && request.auth.uid == userId &&
-                         (isSafeSelfRole() || request.resource.data.role == resource.data.role) &&
-                         (isSafeSelfSubscription() ||
-                           (('subscription' in request.resource.data) &&
-                            request.resource.data.subscription.plan == resource.data.subscription.plan)) &&
-                         isSafeUsageIncrement() &&
-                         vinculoDeEscolaValido()
-                       );
+                       (isAuthenticated() && request.auth.uid == userId && alteracaoPropriaSegura());
 
       allow delete: if isAdmin();
       
@@ -233,9 +278,33 @@ service cloud.firestore {
     // conta listava todas as escolas com os códigos de aluno e de professor.
     match /schools/{schoolId} {
       allow read: if isAdmin() || membroDaEscola(schoolId) || resource.data.get('adminId', null) == request.auth.uid;
-      allow create: if isSchoolAdmin() || isAdmin();
-      allow update: if (isSchoolAdmin() && request.auth.uid == resource.data.adminId &&
-                          request.resource.data.plan == resource.data.plan) || isAdmin();
+
+      // Criação pelo navegador: só a demonstração, em nome de quem cria e com
+      // um conjunto fixo de campos. Antes qualquer conta 'school_admin' (papel
+      // que a própria pessoa escolhe no onboarding) criava a escola já com
+      // plan 'active', assentos e vencimento — contratação sem pagar.
+      // Plano, assentos, vencimento, ocupantes e códigos são do servidor.
+      function escolaDemoValida() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['name', 'adminId', 'plan'])
+          && d.keys().hasOnly(['name', 'adminId', 'plan', 'createdAt', 'city', 'state', 'size', 'type', 'institution'])
+          && d.plan == 'demo'
+          && d.adminId == request.auth.uid
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 120
+          && (!('createdAt' in d) || d.createdAt == request.time);
+      }
+
+      // O gestor edita só dados cadastrais. Fora desta lista (negado):
+      // plan, paidUntil, paidAt, contractedSeats, ocupantes, studentCode,
+      // teacherCode, codes, adminId e qualquer campo novo.
+      function alteracaoDoGestorSegura() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'city', 'state', 'address', 'phone', 'logoUrl', 'size', 'type', 'institution', 'updatedAt']);
+      }
+
+      allow create: if isAdmin() || (isSchoolAdmin() && escolaDemoValida());
+      allow update: if isAdmin() ||
+                       (isAuthenticated() && request.auth.uid == resource.data.adminId && alteracaoDoGestorSegura());
     }
 
     // Classes collection (gerenciamento de turmas)
@@ -284,8 +353,14 @@ service cloud.firestore {
     
     // Student Progress collection
     match /studentProgress/{progressId} {
-      allow read, update: if isStudent() && 
-                             resource.data.studentId == request.auth.uid;
+      // Aluno: só o próprio progresso. Ele entra de dois jeitos — conta comum
+      // com papel 'student' no documento, ou o login pela turma (token custom
+      // de studentLogin, sem documento em /users), reconhecido pelas claims.
+      allow read: if (isStudent() || alunoComToken())
+                     && resource.data.studentId == request.auth.uid;
+      allow update: if (isStudent() || alunoComToken())
+                       && resource.data.studentId == request.auth.uid
+                       && request.resource.data.studentId == request.auth.uid;
       // Professor/gestor só da turma do aluno (o uid do aluno carrega a turma).
       allow read: if isAuthenticated() && turmaDoAluno(resource.data.studentId) != ''
         && cuidaDaTurma(turmaDoAluno(resource.data.studentId));

@@ -9,7 +9,9 @@
     "deploy:rules": "firebase deploy --only firestore:rules",
     "deploy:functions": "firebase deploy --only functions",
     "deploy": "firebase deploy --only hosting,firestore:rules",
-    "build:app": "npm --prefix app ci && npm --prefix app run build"
+    "build:app": "npm --prefix app ci && npm --prefix app run build",
+    "test:functions": "npm --prefix functions test",
+    "test:regras": "firebase emulators:exec --only firestore --project demo-testes \"npm --prefix tests test\""
   },
   "engines": {
     "node": "20"

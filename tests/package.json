@@ -1,0 +1,14 @@
+{
+  "name": "izicode-testes-regras",
+  "private": true,
+  "type": "module",
+  "description": "Testes das regras do Firestore no emulador. Rodar da raiz: npm run test:regras",
+  "scripts": {
+    "test": "vitest run --reporter=verbose"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "vitest": "^2.1.9"
+  }
+}
