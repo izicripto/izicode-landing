@@ -110,12 +110,17 @@
     ]
   },
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   },
   "functions": {
     "source": "functions"
   },
   "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    },
     "hosting": {
       "port": 5000,
       "host": "0.0.0.0"
