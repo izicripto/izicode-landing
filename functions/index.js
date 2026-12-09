@@ -1240,3 +1240,47 @@ exports.reconciliarPagamentos = functions.pubsub
         }
         return null;
     });
+
+// =============================================================================
+// QUIZ ARENA — chaves e XP pelo servidor (as regras bloqueiam o navegador)
+// =============================================================================
+const quiz = require("./quiz");
+
+exports.quizIniciar = functions.https.onCall(async (data, context) => {
+  if (!context.auth) throw new functions.https.HttpsError("unauthenticated", "Entre na sua conta para jogar.");
+  const uid = context.auth.uid;
+  const db = admin.firestore();
+  const userRef = db.collection("users").doc(uid);
+  const partidaRef = db.collection("quizPartidas").doc();
+  const saldo = await db.runTransaction(async (t) => {
+    const snap = await t.get(userRef);
+    const atual = quiz.saldoChaves(snap.exists ? snap.data() : {});
+    if (atual < quiz.ENTRY_COST) throw new functions.https.HttpsError("failed-precondition", "sem-chaves");
+    t.set(userRef, { keys: atual - quiz.ENTRY_COST }, { merge: true });
+    t.set(partidaRef, { uid, inicio: Date.now(), encerrada: false });
+    return atual - quiz.ENTRY_COST;
+  });
+  return { partidaId: partidaRef.id, keys: saldo };
+});
+
+exports.quizFinalizar = functions.https.onCall(async (data, context) => {
+  if (!context.auth) throw new functions.https.HttpsError("unauthenticated", "Entre na sua conta.");
+  const uid = context.auth.uid;
+  const partidaId = String((data && data.partidaId) || "");
+  if (!partidaId || partidaId.length > 64) throw new functions.https.HttpsError("invalid-argument", "Partida inválida.");
+  const db = admin.firestore();
+  const userRef = db.collection("users").doc(uid);
+  const partidaRef = db.collection("quizPartidas").doc(partidaId);
+  return db.runTransaction(async (t) => {
+    const p = await t.get(partidaRef);
+    const r = quiz.avaliarResultado({ partida: p.exists ? p.data() : null, uid, acertos: data.acertos, pontos: data.pontos, agora: Date.now() });
+    if (r.erro) throw new functions.https.HttpsError("failed-precondition", r.erro);
+    const inc = admin.firestore.FieldValue.increment;
+    const upd = { quizzesCompleted: inc(1) };
+    if (r.xp > 0) upd.xp = inc(r.xp);
+    if (r.perfeito) { upd.keys = inc(r.chavesBonus); upd.perfectQuizzes = inc(1); }
+    t.set(userRef, upd, { merge: true });
+    t.update(partidaRef, { encerrada: true, fim: Date.now(), xp: r.xp, acertos: r.acertos });
+    return { xp: r.xp, perfeito: r.perfeito };
+  });
+});

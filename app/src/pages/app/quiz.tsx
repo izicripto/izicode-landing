@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { doc, getDoc, increment, updateDoc } from "firebase/firestore"
+import { doc, getDoc } from "firebase/firestore"
+import { httpsCallable } from "firebase/functions"
+import { functions } from "@/lib/firebase"
 import {
   Heart,
   KeyRound,
@@ -49,6 +51,8 @@ export function QuizPage() {
   const [hits, setHits] = useState(0)
   const [keys, setKeys] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Partida aberta no servidor: ele desconta as chaves e grava o XP com teto.
+  const [partidaId, setPartidaId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   // Carrega perguntas e o saldo de chaves. As chaves só são debitadas
@@ -87,6 +91,22 @@ export function QuizPage() {
     }
 
     setError(null)
+    if (user) {
+      try {
+        const iniciar = httpsCallable<unknown, { partidaId: string; keys: number }>(functions, "quizIniciar")
+        const r = await iniciar({})
+        setPartidaId(r.data.partidaId)
+        setKeys(r.data.keys)
+      } catch (err) {
+        if (String((err as Error)?.message || "").includes("sem-chaves")) {
+          setPhase("sem-chaves")
+          return
+        }
+        // Sem servidor, a partida segue, mas sem valer pontos.
+        console.error("Erro ao iniciar a partida:", err)
+        setPartidaId(null)
+      }
+    }
     setRound(shuffle(pool).slice(0, QUESTIONS_PER_ROUND))
     setIndex(0)
     setSelected(null)
@@ -95,17 +115,6 @@ export function QuizPage() {
     setScore(0)
     setHits(0)
     setPhase("jogando")
-
-    if (user && keys !== null) {
-      try {
-        await updateDoc(doc(db, "users", user.uid), { keys: increment(-ENTRY_COST) })
-        setKeys(keys - ENTRY_COST)
-      } catch (err) {
-        // Falha ao debitar não deve impedir a partida: o aluno já está
-        // jogando e o custo é só da economia interna.
-        console.error("Erro ao debitar chaves:", err)
-      }
-    }
   }, [pool, keys, user])
 
   const question = round[index]
@@ -140,20 +149,13 @@ export function QuizPage() {
     setPhase("fim")
     if (!user || score === 0) return
 
-    const perfect = hits === round.length
+    if (!partidaId) return
     setSaving(true)
     try {
-      const updates: Record<string, unknown> = {
-        xp: increment(score),
-        quizzesCompleted: increment(1),
-      }
-      // Acerto perfeito devolve uma chave — mantém a economia do legado.
-      if (perfect) {
-        updates.keys = increment(1)
-        updates.perfectQuizzes = increment(1)
-      }
-      await updateDoc(doc(db, "users", user.uid), updates)
-      if (perfect) setKeys((k) => (k === null ? k : k + 1))
+      const finalizar = httpsCallable<unknown, { xp: number; perfeito: boolean }>(functions, "quizFinalizar")
+      const r = await finalizar({ partidaId, acertos: hits, pontos: score })
+      setPartidaId(null)
+      if (r.data.perfeito) setKeys((k) => (k === null ? k : k + 1))
     } catch (err) {
       console.error("Erro ao salvar resultado do quiz:", err)
       setError("Sua pontuação não pôde ser salva. O XP desta partida pode não aparecer no ranking.")
